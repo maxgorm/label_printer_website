@@ -60,19 +60,19 @@ export default async function handler(req, res) {
 }
 
 /**
- * Saved separately because Resend rejects the whole call when a property isn't
- * defined yet. The first signup defines it. A failure here is only logged: the
+ * Resend accepts an update with an undefined property (200) but doesn't save it,
+ * so make sure the property exists first. A failure here is only logged: the
  * person is already on the list.
  */
 async function saveCountry(resend, email, country) {
   try {
-    const save = () => resend.contacts.update({ email, properties: { [COUNTRY_PROPERTY]: country } });
-    let { error } = await save();
-    if (error) {
-      const created = await resend.contactProperties.create({ key: COUNTRY_PROPERTY, type: 'string' });
-      if (created.error) console.error('Failed creating the country property:', created.error);
-      ({ error } = await save());
+    const { data, error: listError } = await resend.contactProperties.list({ limit: 100 });
+    if (listError) console.error('Failed listing contact properties:', listError);
+    if (!data?.data?.some((property) => property.key === COUNTRY_PROPERTY)) {
+      const { error } = await resend.contactProperties.create({ key: COUNTRY_PROPERTY, type: 'string' });
+      if (error) console.error('Failed creating the country property:', error);
     }
+    const { error } = await resend.contacts.update({ email, properties: { [COUNTRY_PROPERTY]: country } });
     if (error) console.error(`Failed saving shipping country ${country}:`, error);
   } catch (error) {
     console.error(`Failed saving shipping country ${country}:`, error);
