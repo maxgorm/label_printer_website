@@ -11,6 +11,7 @@
     { "source": "/reviews", "destination": "/reviews.html" },
     { "source": "/memory-book", "destination": "/memory-book.html" },
     { "source": "/gifts/long-distance-relationship-gifts", "destination": "/gifts/long-distance-relationship-gifts.html" },
+    { "source": "/assets/(.*)", "destination": "/api/asset-not-found" },
     { "source": "/api/(.*)", "destination": "/api/$1" }
   ],
   "headers": [
