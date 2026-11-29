@@ -246,8 +246,7 @@ test('US is the default destination, with no phone collection or duties notice',
 
 test('each listed country is charged its flat rate, even on printer orders', async () => {
   const expected = {
-    CA: 1499, GB: 1999, DE: 1999, FR: 1999, NL: 1999, BE: 1999, IE: 1999, MX: 1999,
-    IT: 2499, ES: 2499, SE: 2499, DK: 2499, AU: 2499, NZ: 2499, JP: 2499, KR: 2499, SG: 2499,
+    CA: 1499, GB: 1999, MX: 1999,
   };
   assert.deepEqual(config.international_shipping_cents, expected);
   for (const [country, cents] of Object.entries(expected)) {
@@ -274,7 +273,7 @@ test('international paper orders are never free and country codes are case-insen
 });
 
 test('unlisted countries never reach Stripe', async () => {
-  for (const country of ['BR', 'CN', 'PR', 'XX', 'usa', 42]) {
+  for (const country of ['DE', 'FR', 'IE', 'ES', 'AU', 'JP', 'BR', 'CN', 'PR', 'waitlist', 'XX', 'usa', 42]) {
     const { res, requests } = await invoke({ product: 'duo', colors: ['pink', 'white'], country });
     assert.equal(res.statusCode, 400, String(country));
     assert.equal(requests.length, 0);

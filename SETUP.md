@@ -25,7 +25,7 @@ Copy `.env.example` and fill in real values. Set these as Vercel Environment Var
 | `SUPABASE_URL` | Your Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (not the anon key) |
 | `RESEND_API_KEY` | Resend API key for transactional email |
-| `RESEND_AUDIENCE_ID` | Resend audience ID for mailing list subscribers |
+| `RESEND_AUDIENCE_ID` | Resend audience ID for mailing list subscribers, including the shipping waitlist. `RESEND_API_KEY` needs full access (not sending-only) to add contacts. Waitlist signups also save a `shipping_country` contact property, such as `DE` |
 | `ADMIN_API_KEY` | A secure random string for admin-only API endpoints |
 | `SHIPMENT_WEBHOOK_SECRET` | A long random string. The Supabase Database Webhook sends it in the `x-webhook-secret` header to `/api/shipment-notify` |
 

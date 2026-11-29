@@ -351,7 +351,7 @@ test('webhook still saves a printer order before migration_010 adds the Memory B
 });
 
 test('adding Memory Books never adds a shipping charge to a printer order', async () => {
-  for (const country of ['US', 'CA', 'GB', 'JP']) {
+  for (const country of ['US', 'CA', 'GB', 'MX']) {
     const shipping = async (items) => (await checkout({ items, country }))
       .params.get('shipping_options[0][shipping_rate_data][fixed_amount][amount]');
     const withoutBooks = await shipping([printer('single')]);

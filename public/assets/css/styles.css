@@ -521,6 +521,16 @@ img[src] {
     background-position: right 0.75rem center;
 }
 
+/* Mailing list dialog for countries we don't ship to. */
+.ship-waitlist {
+    width: calc(100% - 2rem);
+    margin: auto;
+}
+
+.ship-waitlist::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
 /* --- Cart drawer --- */
 html.cart-open {
     overflow: hidden;

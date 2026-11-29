@@ -10,24 +10,12 @@
   const US_FREE_THRESHOLD_CENTS = 2500;
   const COUNTRIES = {
     US: { name: 'United States', cents: null },
-    AU: { name: 'Australia', cents: 2499 },
-    BE: { name: 'Belgium', cents: 1999 },
     CA: { name: 'Canada', cents: 1499 },
-    DK: { name: 'Denmark', cents: 2499 },
-    FR: { name: 'France', cents: 1999 },
-    DE: { name: 'Germany', cents: 1999 },
-    IE: { name: 'Ireland', cents: 1999 },
-    IT: { name: 'Italy', cents: 2499 },
-    JP: { name: 'Japan', cents: 2499 },
     MX: { name: 'Mexico', cents: 1999 },
-    NL: { name: 'Netherlands', cents: 1999 },
-    NZ: { name: 'New Zealand', cents: 2499 },
-    SG: { name: 'Singapore', cents: 2499 },
-    KR: { name: 'South Korea', cents: 2499 },
-    ES: { name: 'Spain', cents: 2499 },
-    SE: { name: 'Sweden', cents: 2499 },
     GB: { name: 'United Kingdom', cents: 1999 },
   };
+  // Last dropdown option. It opens the mailing list dialog and is never a destination.
+  const WAITLIST = 'waitlist';
   const STORAGE_KEY = 'sentimo-ship-country';
   const listeners = [];
   const selects = document.querySelectorAll('select[data-ship-country]');
@@ -48,6 +36,7 @@
   // US unless the shopper picked a country before. /api/geo may preselect one below.
   let country = savedCountry() || 'US';
   let chosenByShopper = Boolean(savedCountry());
+  let detected = null;
 
   function setCountry(code, { remember }) {
     if (!COUNTRIES[code] || code === country) return;
@@ -71,16 +60,26 @@
       option.textContent = cents === null ? name : `${name} (${formatCents(cents)} shipping)`;
       select.appendChild(option);
     });
+    select.add(new Option('Not in these countries? Join our mailing list', WAITLIST));
     select.value = country;
-    select.addEventListener('change', () => setCountry(select.value, { remember: true }));
+    select.addEventListener('change', () => {
+      if (select.value === WAITLIST) {
+        select.value = country;
+        window.SentimoShippingWaitlist?.open({ country: detected });
+        return;
+      }
+      setCountry(select.value, { remember: true });
+    });
   });
 
   // Preselect from the visitor's IP country (no location prompt). Countries we
-  // don't ship to, and any failure, leave the US selected.
+  // don't ship to, and any failure, leave the US selected. The mailing list
+  // dialog also uses the detected country.
   if (!chosenByShopper && selects.length) {
     fetch('/api/geo')
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
+        detected = data?.country || null;
         if (!chosenByShopper && data?.country) setCountry(data.country, { remember: false });
       })
       .catch(() => {});
@@ -88,6 +87,7 @@
 
   window.SentimoShipping = {
     country: () => country,
+    detectedCountry: () => detected,
     countryName: () => COUNTRIES[country].name,
     isInternational: () => country !== 'US',
     deliveryLabel: () => (country === 'US' ? '2-5 days' : '5-14 days'),
