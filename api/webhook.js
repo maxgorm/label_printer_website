@@ -2,8 +2,9 @@ import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
 import PREORDER_CONFIG from './_config.js';
-import { describePaper, parsePaperMetadata } from './_paper.js';
-import { describeBooks, parseBookMetadata } from './_books.js';
+import { describePaper, parsePaperMetadata, rollCountsFor } from './_paper.js';
+import { bookCountFor, describeBooks, parseBookMetadata } from './_books.js';
+import { addCounts, bundleCountFor, describeIncluded, includedInBundles, parseBundleContents } from './_bundle.js';
 import { colorCountsForPrinters, describePrinterLine, parsePrinterItems } from './_cart.js';
 import { buildPurchaseEvent, metaConfigured, reportingAttribution, sendCapiEvents } from './_meta.js';
 
@@ -127,9 +128,15 @@ async function handleCheckoutCompleted(stripe, session) {
   const colorCounts = paperOnly ? {} : (printerLines.length
     ? colorCountsForPrinters(printerLines)
     : parseColorCounts(metadata, product.printer_count, quantity));
+  // A bundle is one cart line. `includes` lists the accessories inside each one; they are added
+  // to the order's stock counts below and never become separate purchased lines.
+  const bundleCount = bundleCountFor(printerLines);
+  const bundleContents = bundleCount ? parseBundleContents(metadata) : null;
+  const included = bundleCount ? includedInBundles(bundleCount, bundleContents) : includedInBundles(0);
   const cartItems = [
     ...printerLines.map(({ product: key, colors, quantity: count }) => ({
       type: 'printer', product: key, slug: PREORDER_CONFIG.products[key].slug, colors, quantity: count,
+      ...(key === 'holiday' ? { includes: bundleContents } : {}),
     })),
     ...Object.entries(parsePaperMetadata(metadata).listed).map(([bundle, packs]) => ({ type: 'paper', bundle, quantity: packs })),
     ...(metadata.paper_addon ? [{ type: 'paper', bundle: metadata.paper_addon, quantity: 1, addon: true }] : []),
@@ -148,6 +155,12 @@ async function handleCheckoutCompleted(stripe, session) {
   }
   const paperSummary = describePaper(paper);
   const bookSummary = describeBooks(memoryBooks.items);
+  const bundleSummary = bundleCount ? `${bundleCount} × Holiday Bundle, including ${describeIncluded(included)}` : '';
+  // Everything that physically ships: accessories bought separately plus those in bundles.
+  const orderPaper = addCounts(paper.bundles, included.paper);
+  const orderBooks = addCounts(memoryBooks.items, included.books);
+  const discountAmount = fullSession.total_details?.amount_discount ?? 0;
+  const promotionCode = await findPromotionCode(stripe, fullSession, discountAmount);
   const shippingAmount = fullSession.total_details?.amount_shipping ?? null;
   const totalAmount = fullSession.amount_total;
 
@@ -168,10 +181,10 @@ async function handleCheckoutCompleted(stripe, session) {
       product_slug: paperOnly ? (metadata.product_slug || 'sentimo-paper') : (metadata.product_slug || (product ? product.slug : 'sentimo-mixed')),
       channel: 'web',
       color_counts: colorCounts,
-      paper_bundles: paper.bundles,
-      roll_counts: paper.rolls,
-      memory_books: memoryBooks.items,
-      memory_book_count: memoryBooks.books,
+      paper_bundles: orderPaper,
+      roll_counts: rollCountsFor(orderPaper),
+      memory_books: orderBooks,
+      memory_book_count: bookCountFor(orderBooks),
       shipping_amount: shippingAmount,
       source_created_at: new Date(fullSession.created * 1000).toISOString(),
       quantity: quantity,
@@ -193,15 +206,25 @@ async function handleCheckoutCompleted(stripe, session) {
       shipping_country: shipping.country || null,
       notes: [
         printerColors ? `Printer colors: ${printerColors}` : '',
-        paperSummary ? `Thermal paper: ${paperSummary}` : '',
-        bookSummary ? `Memory Books: ${bookSummary}` : '',
+        bundleSummary,
+        paperSummary ? `${bundleCount ? 'Extra thermal paper' : 'Thermal paper'}: ${paperSummary}` : '',
+        bookSummary ? `${bundleCount ? 'Extra Memory Books' : 'Memory Books'}: ${bookSummary}` : '',
+        discountAmount ? `Discount: ${promotionCode ? `${promotionCode}, ` : ''}${formatCurrency(discountAmount, fullSession.currency)}` : '',
         customerPhone ? `Phone: ${customerPhone}` : '',
       ].filter(Boolean).join(' | ') || null,
     };
 
     // Until a migration adds an optional column, save the order without it. Colors, paper,
     // and the notes line (which lists Memory Books) still hold what is needed to fulfill it.
-    const row = { ...orderRow, cart_items: cartItems };
+    const row = {
+      ...orderRow,
+      cart_items: cartItems,
+      package_counts: packageCounts(printerLines),
+      // As Stripe charged them: merchandise before discounts, and the discount taken off.
+      subtotal_amount: fullSession.amount_subtotal ?? null,
+      discount_amount: discountAmount,
+      promotion_code: promotionCode,
+    };
     let { error: dbError } = await supabase.from('preorders').insert(row);
     for (let attempt = 0; dbError && attempt < OPTIONAL_ORDER_COLUMNS.length; attempt += 1) {
       const missing = OPTIONAL_ORDER_COLUMNS.find(({ column }) => column in row && isMissingColumn(dbError, column));
@@ -234,8 +257,10 @@ async function handleCheckoutCompleted(stripe, session) {
           orderNumber: savedOrder.order_number,
           productName,
           printerColors,
+          bundleSummary,
           paperSummary,
           bookSummary,
+          discount: discountAmount ? `-${formatCurrency(discountAmount, fullSession.currency)}${promotionCode ? ` (${promotionCode})` : ''}` : '',
           shippingAmount: shippingAmount === null ? '' : (shippingAmount === 0 ? 'Free' : formatCurrency(shippingAmount, fullSession.currency)),
           quantity,
           amount: formatCurrency(totalAmount, fullSession.currency),
@@ -343,7 +368,29 @@ const OPTIONAL_ORDER_COLUMNS = [
   { column: 'cart_items', migration: 'migration_009_cart_items.sql' },
   { column: 'memory_books', migration: 'migration_010_memory_books.sql' },
   { column: 'memory_book_count', migration: 'migration_010_memory_books.sql' },
+  { column: 'package_counts', migration: 'migration_011_holiday_bundle.sql' },
+  { column: 'subtotal_amount', migration: 'migration_011_holiday_bundle.sql' },
+  { column: 'discount_amount', migration: 'migration_011_holiday_bundle.sql' },
+  { column: 'promotion_code', migration: 'migration_011_holiday_bundle.sql' },
 ];
+
+/** Packages sold per product, e.g. { holiday: 1, single: 2 }. Used for the bundle upgrade rate. */
+function packageCounts(printerLines) {
+  return addCounts(...printerLines.map(({ product, quantity }) => ({ [product]: quantity })));
+}
+
+/** The promotion code the customer used. Reporting only, so a failed lookup never fails the order. */
+async function findPromotionCode(stripe, session, discountAmount) {
+  const promotion = discountAmount > 0 ? session.discounts?.[0]?.promotion_code : null;
+  if (!promotion) return null;
+  if (typeof promotion === 'object') return promotion.code || null;
+  try {
+    return (await stripe.promotionCodes.retrieve(promotion)).code || null;
+  } catch (err) {
+    console.error('Could not look up the promotion code:', err.message || err);
+    return null;
+  }
+}
 
 /** True when PostgREST/Postgres rejected an insert because `column` does not exist yet. */
 function isMissingColumn(error, column) {
@@ -380,7 +427,7 @@ function formatPrinterColors(value) {
     .join(', ');
 }
 
-function buildConfirmationEmail({ name, orderNumber, productName, printerColors, paperSummary, bookSummary, shippingAmount, quantity, amount, international, shipLabel }) {
+function buildConfirmationEmail({ name, orderNumber, productName, printerColors, bundleSummary, paperSummary, bookSummary, discount, shippingAmount, quantity, amount, international, shipLabel }) {
   const shippingLine = international
     ? `Your order has been received and confirmed. International orders typically arrive in ${escapeHtml(shipLabel)}. ${PREORDER_CONFIG.duties_message}`
     : `Your order has been received and confirmed. Orders ship anywhere in the US and typically arrive in ${escapeHtml(shipLabel)}.`;
@@ -399,9 +446,11 @@ function buildConfirmationEmail({ name, orderNumber, productName, printerColors,
         <p style="margin: 4px 0;"><strong>Order number:</strong> ${escapeHtml(orderNumber)}</p>
         <p style="margin: 4px 0;"><strong>Product:</strong> ${escapeHtml(productName)}</p>
         ${printerColors ? `<p style="margin: 4px 0;"><strong>Printer color(s):</strong> ${escapeHtml(printerColors)}</p>` : ''}
-        ${paperSummary ? `<p style="margin: 4px 0;"><strong>Thermal paper:</strong> ${escapeHtml(paperSummary)}</p>` : ''}
-        ${bookSummary ? `<p style="margin: 4px 0;"><strong>Memory Books:</strong> ${escapeHtml(bookSummary)}</p>` : ''}
+        ${bundleSummary ? `<p style="margin: 4px 0;"><strong>Holiday Bundle:</strong> ${escapeHtml(bundleSummary)}</p>` : ''}
+        ${paperSummary ? `<p style="margin: 4px 0;"><strong>${bundleSummary ? 'Extra thermal paper' : 'Thermal paper'}:</strong> ${escapeHtml(paperSummary)}</p>` : ''}
+        ${bookSummary ? `<p style="margin: 4px 0;"><strong>${bundleSummary ? 'Extra Memory Books' : 'Memory Books'}:</strong> ${escapeHtml(bookSummary)}</p>` : ''}
         <p style="margin: 4px 0;"><strong>Quantity:</strong> ${quantity}</p>
+        ${discount ? `<p style="margin: 4px 0;"><strong>Discount:</strong> ${escapeHtml(discount)}</p>` : ''}
         ${shippingAmount ? `<p style="margin: 4px 0;"><strong>Shipping:</strong> ${escapeHtml(shippingAmount)}</p>` : ''}
         <p style="margin: 4px 0;"><strong>Amount paid:</strong> ${escapeHtml(amount)}</p>
       </div>

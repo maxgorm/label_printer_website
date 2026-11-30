@@ -7,6 +7,8 @@
   "scripts": {
     "test": "node --test",
     "dev": "node --env-file-if-exists=.env.local scripts/dev-server.js",
+    "dev:december": "node --env-file-if-exists=.env.local scripts/dev-server.js --now=2026-12-01T12:00:00-05:00",
+    "setup:holiday": "node --env-file-if-exists=.env.local scripts/setup-holiday-bundle.js",
     "build": "echo 'Static site, no build needed'",
     "build:css": "tailwindcss -c tailwind/main.config.cjs -i tailwind/input.css -o public/assets/css/tailwind-main.css --minify && tailwindcss -c tailwind/alt.config.cjs -i tailwind/input.css -o public/assets/css/tailwind-alt.css --minify"
   },

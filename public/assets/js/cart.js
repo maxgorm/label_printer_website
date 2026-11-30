@@ -5,27 +5,44 @@
  * only; the server sets the real prices (api/_config.js).
  *
  * window.SentimoCart: add(item), addSet({ printer, paper, books }), open(), close(),
- *   count(), items(), onChange(fn), catalog, formatCents
+ *   count(), items(), promo(), setPromo(code), onChange(fn), catalog, formatCents
  */
 (function () {
   'use strict';
 
   // ===================== CATALOG (display only) =====================
-  // The sale ends at midnight US Eastern on Dec 1 (keep in sync with api/_config.js).
+  // Prices change at midnight US Eastern on Dec 1, when the Holiday Bundle also starts. Set
+  // HOLIDAY_ENDS_AT when the campaign end is decided (keep all of this in sync with api/_config.js).
   const SALE_ENDS_AT = new Date('2026-12-01T00:00:00-05:00');
-  const saleActive = Date.now() < SALE_ENDS_AT.getTime();
+  const HOLIDAY_ENDS_AT = null;
+  const saleEnded = () => Date.now() >= SALE_ENDS_AT.getTime();
+  const holidayOn = () => saleEnded() && (!HOLIDAY_ENDS_AT || Date.now() < HOLIDAY_ENDS_AT.getTime());
+  const december = saleEnded();
+  const holiday = holidayOn();
   const CATALOG = {
-    saleActive,
+    // Shown beside the savings until the first sale ends. The December prices have no end date.
+    saleEndsLabel: december ? '' : '12/1',
     products: {
       single: {
         name: 'Single Printer', slug: 'sentimo-single', printerCount: 1,
-        priceCents: saleActive ? 2999 : 4999, originalCents: saleActive ? 4999 : null,
+        priceCents: december ? 3499 : 2999, originalCents: december ? 3999 : 4999,
       },
       duo: {
         name: 'Duo-Pack', slug: 'sentimo-2-pack', printerCount: 2,
-        priceCents: saleActive ? 4999 : 6999, originalCents: saleActive ? 6999 : null,
+        priceCents: december ? 5999 : 4999, originalCents: 6999,
       },
+      // The duo with the Holiday Bundle upgrade, sold as one package that replaces the duo.
+      // `includes` is what each bundle adds. Only in the catalog while it is on sale.
+      ...(holiday ? {
+        holiday: {
+          name: 'Holiday Bundle', slug: 'sentimo-holiday-bundle', printerCount: 2, priceCents: 7999,
+          includes: { paper: { classic: 1, dreamy: 1 }, books: { duo: 1 } },
+          image: '/assets/opt/bundle/holiday-bundle-160.webp',
+        },
+      } : {}),
     },
+    // 10% off Holiday Bundles only. Stripe checks and applies the real discount.
+    promo: { code: 'HOLIDAY10', percentOff: 10, product: 'holiday' },
     paper: {
       classic: {
         name: 'Classic Paper', slug: 'paper-classic', detail: '3 white rolls', rolls: 3,
@@ -64,11 +81,12 @@
   // items: [{ type: 'printer', product, colors, quantity } | { type: 'paper', bundle, quantity }
   //         | { type: 'book', variant, quantity }]
   // addon: one discounted paper pack ('classic' | 'dreamy'), only with a printer in the cart.
-  let state = { items: [], addon: null };
+  // promo: 'HOLIDAY10' when a campaign link asked for it. It only counts with a Holiday Bundle.
+  let state = { items: [], addon: null, promo: null };
 
   function validItem(item) {
     if (item?.type === 'printer') {
-      const product = CATALOG.products[item.product];
+      const product = Object.hasOwn(CATALOG.products, item.product) ? CATALOG.products[item.product] : null;
       return Boolean(product) && Array.isArray(item.colors) && item.colors.length === product.printerCount &&
         item.colors.every((c) => CATALOG.colors[c]) && Number.isInteger(item.quantity) && item.quantity > 0;
     }
@@ -87,6 +105,7 @@
       if (saved && Array.isArray(saved.items)) {
         state.items = saved.items.filter(validItem);
         state.addon = CATALOG.paper[saved.addon] ? saved.addon : null;
+        state.promo = holiday && saved.promo === CATALOG.promo.code ? saved.promo : null;
       }
     } catch (err) {
       // Storage blocked or corrupt: start with an empty cart.
@@ -126,8 +145,13 @@
     return printerPackages() > 0;
   }
 
+  function bundleItems() {
+    return state.items.filter((i) => i.type === 'printer' && i.product === 'holiday');
+  }
+
+  // Holiday Bundles come with paper.
   function hasPaper() {
-    return state.items.some((i) => i.type === 'paper');
+    return state.items.some((i) => i.type === 'paper') || bundleItems().length > 0;
   }
 
   // The add-on price needs a printer in the cart.
@@ -148,6 +172,12 @@
   function subtotalCents() {
     return state.items.reduce((sum, i) => sum + lineCents(i), 0) +
       (state.addon ? CATALOG.paper[state.addon].addonCents : 0);
+  }
+
+  // The promotion takes its percentage off the Holiday Bundles and nothing else.
+  function discountCents() {
+    if (!state.promo) return 0;
+    return Math.round(bundleItems().reduce((sum, i) => sum + lineCents(i), 0) * CATALOG.promo.percentOff / 100);
   }
 
   // ===================== DOM =====================
@@ -241,7 +271,7 @@
       const product = CATALOG.products[item.product];
       label = product.name;
       detail = item.colors.map((c) => CATALOG.colors[c]).join(' + ');
-      images = item.colors.map((c) => `/assets/cutouts/printer-${c}.webp`);
+      images = product.image ? [product.image] : item.colors.map((c) => `/assets/cutouts/printer-${c}.webp`);
     } else {
       const entry = accessory(item);
       label = entry.name;
@@ -253,15 +283,42 @@
     const body = el('div', 'min-w-0 flex-1');
     const top = el('div', 'flex items-start justify-between gap-2');
     top.append(el('p', 'font-bold text-sm leading-snug', label), el('p', 'text-sm font-bold whitespace-nowrap', formatCents(lineCents(item))));
-    body.append(top, el('p', 'text-xs text-text-muted-light dark:text-text-muted-dark', detail));
+    if (item.product === 'holiday') {
+      body.append(top, renderBundleContents(item, detail));
+    } else {
+      body.append(top, el('p', 'text-xs text-text-muted-light dark:text-text-muted-dark', detail));
+    }
     const controls = el('div', 'mt-2 flex items-center justify-between gap-2');
     controls.append(
       stepper(label, item.quantity, max, (q) => setQuantity(index, q)),
       removeButton(label, () => setQuantity(index, 0)),
     );
     body.appendChild(controls);
+    if (item.product === 'holiday') {
+      const downgrade = el('button', 'mt-2 text-left text-xs font-medium text-primary underline underline-offset-2 hover:text-primary-hover',
+        `Remove the upgrade (Duo-Pack, ${formatCents(CATALOG.products.duo.priceCents)}${item.quantity > 1 ? ' each' : ''})`);
+      downgrade.type = 'button';
+      downgrade.addEventListener('click', () => removeUpgrade(index));
+      body.appendChild(downgrade);
+    }
     li.appendChild(body);
     return li;
+  }
+
+  // What is inside a Holiday Bundle line. Included items have no price of their own.
+  function renderBundleContents(item, colorText) {
+    const { paper, books } = CATALOG.products.holiday.includes;
+    const list = el('ul', 'mt-0.5 space-y-0.5 text-xs text-text-muted-light dark:text-text-muted-dark');
+    list.setAttribute('aria-label', 'Included in the Holiday Bundle');
+    list.append(el('li', '', `${CATALOG.products.holiday.printerCount * item.quantity} printers: ${colorText}${item.quantity > 1 ? ' in each' : ''}`));
+    Object.entries(paper).forEach(([bundle, packs]) => {
+      const total = packs * item.quantity;
+      const { name, rolls } = CATALOG.paper[bundle];
+      list.append(el('li', '', `${total} × ${name.replace(' Paper', ' Pack')} (${rolls} ${bundle === 'classic' ? 'white' : 'assorted'} rolls${total > 1 ? ' each' : ''})`));
+    });
+    const bookCount = Object.entries(books).reduce((sum, [variant, n]) => sum + CATALOG.books[variant].books * n, 0);
+    list.append(el('li', '', `${bookCount * item.quantity} × Memory Book`));
+    return list;
   }
 
   function renderAddonLine() {
@@ -307,7 +364,7 @@
       const quote = ship ? ship.quote({ subtotalCents: subtotal }) : { cents: subtotal >= 2500 ? 0 : 499, international: false };
       subtotalEl.textContent = formatCents(subtotal);
       shippingEl.textContent = quote.cents === 0 ? 'Free' : formatCents(quote.cents);
-      totalEl.textContent = formatCents(subtotal + quote.cents);
+      totalEl.textContent = formatCents(subtotal - discountCents() + quote.cents);
       if (quote.international) {
         shippingNoteEl.textContent = `Delivery to ${ship.countryName()} takes 5-14 days. Duties and taxes are the buyer’s responsibility.`;
       } else if (quote.cents > 0) {
@@ -316,8 +373,43 @@
         shippingNoteEl.textContent = 'Free US shipping. Delivery takes 2-5 days.';
       }
     }
+    renderPromo(empty);
     checkoutBtn.disabled = empty;
     listeners.forEach((fn) => fn());
+  }
+
+  // HOLIDAY10 row under the subtotal: the discount, or why it does not apply, and a way to remove it.
+  let promoRow = null;
+  function renderPromo(empty) {
+    if (!promoRow) {
+      const wrap = el('div', 'hidden');
+      const top = el('div', 'flex justify-between gap-3');
+      const name = el('span');
+      const label = el('span', 'font-bold text-green-700 dark:text-green-400');
+      const amount = el('span', 'font-medium text-green-700 dark:text-green-400');
+      const note = el('p', 'mt-0.5 text-xs text-text-muted-light dark:text-text-muted-dark');
+      note.setAttribute('aria-live', 'polite');
+      const remove = el('button', 'ml-2 text-xs font-medium text-text-muted-light underline underline-offset-2 hover:text-primary dark:text-text-muted-dark', 'Remove');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', `Remove code ${CATALOG.promo.code}`);
+      remove.addEventListener('click', () => {
+        setPromo(null);
+        checkoutBtn?.focus();
+      });
+      name.append(label, remove);
+      top.append(name, amount);
+      wrap.append(top, note);
+      subtotalEl.parentElement.after(wrap);
+      promoRow = { wrap, label, amount, note };
+    }
+    promoRow.wrap.classList.toggle('hidden', empty || !state.promo);
+    if (empty || !state.promo) return;
+    const discount = discountCents();
+    promoRow.label.textContent = state.promo;
+    promoRow.amount.textContent = discount ? `−${formatCents(discount)}` : '';
+    promoRow.note.textContent = discount
+      ? `${CATALOG.promo.percentOff}% off the Holiday Bundle. To use a different code, remove this one first.`
+      : 'This code only works with the Holiday Bundle, so there is no discount on this cart.';
   }
 
   function commit() {
@@ -339,6 +431,28 @@
     commit();
     // Keep keyboard focus inside the drawer after a line disappears.
     if (quantity <= 0 && drawer && !drawer.classList.contains('hidden')) closeBtn?.focus();
+  }
+
+  // Turn a Holiday Bundle back into a Duo-Pack with the same colors.
+  function removeUpgrade(index) {
+    const item = state.items[index];
+    if (item?.product !== 'holiday') return;
+    const duo = { type: 'printer', product: 'duo', colors: [...item.colors], quantity: item.quantity };
+    const existing = state.items.find((i) => itemKey(i) === itemKey(duo));
+    if (existing) {
+      existing.quantity += item.quantity;
+      state.items.splice(index, 1);
+    } else {
+      state.items[index] = duo;
+    }
+    track('holiday_bundle_removed', { location: 'cart', quantity: item.quantity });
+    commit();
+    closeBtn?.focus();
+  }
+
+  function setPromo(code) {
+    state.promo = holiday && code === CATALOG.promo.code ? code : null;
+    commit();
   }
 
   function setAddon(bundle) {
@@ -596,6 +710,12 @@
   async function startCheckout() {
     enforceRules();
     if (!state.items.length) return;
+    // This page was open when prices changed: reload so the cart shows what checkout will charge.
+    if (saleEnded() !== december || holidayOn() !== holiday) {
+      window.location.hash = 'cart';
+      window.location.reload();
+      return;
+    }
     const payload = {
       items: state.items.map((item) => {
         if (item.type === 'printer') return { type: 'printer', product: item.product, colors: item.colors, quantity: item.quantity };
@@ -605,12 +725,14 @@
       country: window.SentimoShipping?.country() || 'US',
     };
     if (state.addon) payload.paper_addon = state.addon;
+    if (discountCents() > 0) payload.promo_code = state.promo;
     if (window.SentimoTrack) payload.attribution = window.SentimoTrack.attribution();
 
     // Physical notebooks in the order, for the Memory Book attachment rate.
     const memoryBooks = state.items.filter((i) => i.type === 'book')
       .reduce((sum, i) => sum + CATALOG.books[i.variant].books * i.quantity, 0);
-    track('checkout_started', { items: count(), country: payload.country, paper_addon: state.addon, memory_books: memoryBooks });
+    const holidayBundles = bundleItems().reduce((sum, i) => sum + i.quantity, 0);
+    track('checkout_started', { items: count(), country: payload.country, paper_addon: state.addon, memory_books: memoryBooks, holiday_bundles: holidayBundles, promo_code: payload.promo_code || null });
     checkoutBtn.disabled = true;
     checkoutText.textContent = 'Processing...';
     errorEl.classList.add('hidden');
@@ -626,6 +748,8 @@
         throw new Error('Server error. Please try again in a moment.');
       }
       const data = await response.json();
+      // Drop a code the server can't apply, so the cart shows the full price before trying again.
+      if (data.code === 'promo_unavailable') setPromo(null);
       if (!response.ok) throw new Error(data.error || 'Something went wrong');
       if (!data.url) throw new Error('No checkout URL returned');
       if (window.SentimoTrack) {
@@ -651,7 +775,7 @@
   // Another tab changed the cart.
   window.addEventListener('storage', (event) => {
     if (event.key !== STORAGE_KEY) return;
-    state = { items: [], addon: null };
+    state = { items: [], addon: null, promo: null };
     load();
     render();
   });
@@ -675,6 +799,8 @@
     close,
     count,
     items: () => state.items.map((item) => ({ ...item })),
+    promo: () => state.promo,
+    setPromo,
     onChange(fn) {
       listeners.push(fn);
     },

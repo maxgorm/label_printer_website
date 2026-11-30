@@ -166,7 +166,7 @@ test('the printer sale price never applies to Memory Books after the sale ends',
   mock.timers.setTime(new Date('2026-12-02T12:00:00-05:00').getTime());
   try {
     const { params } = await checkout({ items: [printer('duo'), { type: 'book', variant: 'single', quantity: 1 }] });
-    assert.equal(subtotal(params), 6999 + 499);
+    assert.equal(subtotal(params), 5999 + 499);
   } finally {
     mock.timers.setTime(DURING_SALE);
   }

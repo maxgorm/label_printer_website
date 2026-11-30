@@ -1,6 +1,6 @@
 import Stripe from 'stripe';
 import PREORDER_CONFIG, { printerPriceCents } from './_config.js';
-import { describePrinterLine, normalizeCart, printerItemsMetadata } from './_cart.js';
+import { colorCountsForPrinters, describePrinterLine, normalizeCart, printerItemsMetadata } from './_cart.js';
 import { attributionMetadata, checkoutEventId, commerceData, contentsFromMetadata } from './_meta.js';
 import {
   describePaper,
@@ -11,6 +11,16 @@ import {
   shippingCentsFor,
 } from './_paper.js';
 import { bookCountFor, describeBooks, findBookStockShortage } from './_books.js';
+import {
+  addCounts,
+  bundleCountFor,
+  bundleShortage,
+  describeIncluded,
+  ensureBundleProduct,
+  findHolidayPromotion,
+  includedInBundles,
+  readBundleStock,
+} from './_bundle.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -41,6 +51,23 @@ export default async function handler(req, res) {
   const paperOnly = printers.length === 0;
   const accessoryKey = hasBooks ? 'accessories' : 'paper';
 
+  // Holiday Bundles replace the 2-Pack line. Their accessories are part of that one price, so
+  // they count toward stock but never become Stripe lines or paper/book metadata of their own.
+  const bundleCount = bundleCountFor(printers);
+  const included = includedInBundles(bundleCount);
+
+  // The only code the site can apply by itself. Stripe limits its discount to the bundle.
+  const { promo_code: promoInput } = req.body || {};
+  const wantsPromo = promoInput !== undefined && promoInput !== null && promoInput !== '';
+  if (wantsPromo && promoInput !== PREORDER_CONFIG.holiday_promo.code) {
+    return res.status(400).json({ error: 'Invalid promotion code', code: 'promo_unavailable' });
+  }
+  if (wantsPromo && !bundleCount) {
+    return res.status(400).json({
+      error: `${promoInput} only works with the Holiday Bundle, so we removed it from your cart.`, code: 'promo_unavailable',
+    });
+  }
+
   const printerProductKeys = [...new Set(printers.map((line) => line.product))];
   // One product type keeps the classic metadata shape; a mix of single printers and 2-Packs is "mixed".
   const metaProductKey = paperOnly ? accessoryKey : (printerProductKeys.length === 1 ? printerProductKeys[0] : 'mixed');
@@ -66,9 +93,20 @@ export default async function handler(req, res) {
   const hasPaper = Object.keys(paperAll).length > 0;
   const paperDescription = hasPaper ? describePaper({ listed: listedPaper, addon }) : '';
 
-  const stockError = hasPaper ? await findPaperStockShortage(rollCountsFor(paperAll)) : null;
+  // With a bundle, check the whole cart (bundle contents plus extras) against stock in one go.
+  if (bundleCount) {
+    const shortage = bundleShortage(await readBundleStock(), {
+      printers: colorCountsForPrinters(printers),
+      paper: addCounts(paperAll, included.paper),
+      books: addCounts(books, included.books),
+    });
+    if (shortage) {
+      return res.status(409).json({ error: `Sorry, we can't fill this order because ${shortage}. Please change your cart and try again.` });
+    }
+  }
+  const stockError = hasPaper && !bundleCount ? await findPaperStockShortage(rollCountsFor(paperAll)) : null;
   if (stockError) return res.status(409).json({ error: stockError });
-  const bookStockError = hasBooks ? await findBookStockShortage(bookCount) : null;
+  const bookStockError = hasBooks && !bundleCount ? await findBookStockShortage(bookCount) : null;
   if (bookStockError) return res.status(409).json({ error: bookStockError });
 
   const paperTotalPacks = Object.values(paperAll).reduce((sum, packs) => sum + packs, 0);
@@ -85,11 +123,14 @@ export default async function handler(req, res) {
         currency: PREORDER_CONFIG.currency,
         // Listed prices are the subtotal; Stripe adds applicable tax.
         tax_behavior: 'exclusive',
-        product_data: {
-          tax_code: PREORDER_CONFIG.product_tax_code,
-          name: product.name,
-          description: `${product.description} Colors: ${colorLabels(line.colors)}.`,
-        },
+        // The bundle uses its own Stripe product so HOLIDAY10 can be limited to it.
+        ...(product.stripe_product_id ? { product: product.stripe_product_id } : {
+          product_data: {
+            tax_code: PREORDER_CONFIG.product_tax_code,
+            name: product.name,
+            description: `${product.description} Colors: ${colorLabels(line.colors)}.`,
+          },
+        }),
         unit_amount: unitPriceCents,
       },
       quantity: line.quantity,
@@ -170,6 +211,17 @@ export default async function handler(req, res) {
         memory_book_summary: bookDescription,
       }
     : {};
+  const bundleMetadata = bundleCount
+    ? {
+        bundle_count: String(bundleCount),
+        // What one bundle contains; the webhook multiplies it by the bundles in printer_items.
+        bundle_contents: JSON.stringify(PREORDER_CONFIG.products.holiday.includes),
+        bundle_summary: describeIncluded(included),
+      }
+    : {};
+  // Stripe shows the bundle product's fixed description, so its colors go next to the pay button.
+  const bundleColorNote = printers.filter((line) => line.product === 'holiday').map((line) =>
+    `${line.quantity > 1 ? `${line.quantity} × ` : ''}Holiday Bundle printer colors: ${line.colors.map((c) => PREORDER_CONFIG.color_labels[c]).join(' + ')}. `).join('');
   const accessoryNames = { paper: 'Sentimo Thermal Paper', accessories: 'Sentimo Accessories' };
 
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY.trim());
@@ -213,6 +265,7 @@ export default async function handler(req, res) {
         ...colorMetadata,
         ...paperMetadata,
         ...bookMetadata,
+        ...bundleMetadata,
         // Meta/UTM attribution, present only when the visitor consented to advertising measurement.
         ...attributionMetadata(req.body?.attribution, req),
       },
@@ -221,6 +274,7 @@ export default async function handler(req, res) {
           ...colorMetadata,
           ...(hasPaper ? { paper_summary: paperDescription } : {}),
           ...(hasBooks ? { memory_book_summary: bookDescription } : {}),
+          ...(bundleCount ? { bundle_summary: bundleMetadata.bundle_summary } : {}),
         },
       },
       success_url: `${getBaseUrl(req)}${PREORDER_CONFIG.success_url}`,
@@ -228,9 +282,9 @@ export default async function handler(req, res) {
       allow_promotion_codes: PREORDER_CONFIG.allow_promotion_codes,
       custom_text: {
         submit: {
-          message: international
+          message: bundleColorNote + (international
             ? `International shipping takes ${shipLabel}. ${PREORDER_CONFIG.duties_message} ${PREORDER_CONFIG.refund_message}`
-            : `Shipping to anywhere in the US takes ${shipLabel}. ${PREORDER_CONFIG.refund_message}`,
+            : `Shipping to anywhere in the US takes ${shipLabel}. ${PREORDER_CONFIG.refund_message}`),
         },
         ...(international ? { shipping_address: { message: PREORDER_CONFIG.duties_message } } : {}),
       },
@@ -264,7 +318,28 @@ export default async function handler(req, res) {
       }];
     }
 
-    const session = await stripe.checkout.sessions.create(sessionParams);
+    if (wantsPromo) {
+      const promotion = await findHolidayPromotion(stripe);
+      // Never send a shopper who was shown the discount to a full-price checkout.
+      if (!promotion) {
+        return res.status(409).json({
+          error: `${promoInput} is not available right now, so we removed it. Please check your new total.`, code: 'promo_unavailable',
+        });
+      }
+      // Stripe accepts either an applied discount or a code field, never both, so codes cannot stack.
+      delete sessionParams.allow_promotion_codes;
+      sessionParams.discounts = [{ promotion_code: promotion.id }];
+    }
+
+    let session;
+    try {
+      session = await stripe.checkout.sessions.create(sessionParams);
+    } catch (error) {
+      // First bundle checkout before `npm run setup:holiday` has run: create the product, retry once.
+      if (!bundleCount || error.code !== 'resource_missing' || !/product/i.test(`${error.param} ${error.message}`)) throw error;
+      await ensureBundleProduct(stripe);
+      session = await stripe.checkout.sessions.create(sessionParams);
+    }
 
     // Tracking payload for the browser's InitiateCheckout event, built from the real order.
     let tracking;

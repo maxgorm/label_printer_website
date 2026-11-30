@@ -39,6 +39,7 @@ Copy `.env.example` and fill in real values. Set these as Vercel Environment Var
 4. Run `supabase/migration_002_orders_inventory.sql` for color counts and inventory
 4a. Run `migration_003`, then `migration_004` (order numbers), then `migration_005_paper_and_tracking.sql` (thermal paper stock, shipping charge, tracking columns)
 4b. Run `migration_006` through `migration_008`, then `migration_009_cart_items.sql` (per-line cart contents on each order)
+4c. Run `migration_010_memory_books.sql`, then `migration_011_holiday_bundle.sql` (bundle and discount reporting)
 5. Copy your project URL and service role key into env vars
 
 ---
@@ -156,11 +157,12 @@ stripe listen --forward-to localhost:3000/api/webhook
 All configurable values live in **`api/_config.js`**:
 
 ```js
-sale_ends_at: '2026-12-01T00:00:00-05:00', // sale prices are charged until this moment
-products.single.unit_price_cents: 2999,    // Single printer sale price (in cents)
-products.single.regular_price_cents: 4999, // Single printer price after the sale
-products.duo.unit_price_cents: 4999,       // 2-pack sale price (in cents)
-products.duo.regular_price_cents: 6999,    // 2-pack price after the sale
+sale_ends_at: '2026-12-01T00:00:00-05:00', // when prices change from unit_ to next_
+products.single.unit_price_cents: 2999,    // until sale_ends_at (regular_price_cents: 4999)
+products.single.next_price_cents: 3499,    // from sale_ends_at (next_regular_price_cents: 3999)
+products.duo.unit_price_cents: 4999,       // until sale_ends_at (regular_price_cents: 6999)
+products.duo.next_price_cents: 5999,       // from sale_ends_at (next_regular_price_cents: 6999)
+products.holiday.unit_price_cents: 7999,   // complete Holiday Bundle (starts_at / ends_at)
 paper_bundles.*.price_cents: 699 / 999,    // Classic / Dreamy (in cents)
 paper_bundles.*.addon_price_cents: 499 / 699, // add-on price, 1 per order, printer orders only
 shipping_flat_cents: 499,               // under the free-shipping threshold
@@ -170,6 +172,8 @@ refund_message: '...',         // Change refund copy
 ```
 
 The checkout defaults to the 2-pack and accepts `product: 'single'` or `product: 'duo'` from the order form. Stripe Checkout receives the selected product name, description, price, and quantity from this catalog; the webhook stores the selected product and unit price in Supabase.
+
+The browser shows its own copy of these prices and dates: update the top of `public/assets/js/cart.js` too.
 
 After updating `_config.js`, also update the corresponding copy in:
 - `public/index.html` — hero microcopy, trust block, reserve section, FAQ
@@ -228,6 +232,23 @@ Customers can mix any number of Classic and Dreamy packs (up to 10 of each), bot
 Shipping: $4.99, or free when the pre-tax subtotal is $25 or more (printer orders are always above that). Stripe receives a fixed-amount shipping rate with the shipping tax code; confirm Stripe Tax settings if you want shipping taxed differently.
 
 Paper orders ship with the printers (Fall 2026). Each order shows `paper_bundles` and per-color `roll_counts` in Supabase; `paper_stock` shows `physical_on_hand`, `sold_unshipped` and `available_to_sell` per roll color. Checkout refuses a paper selection that exceeds `available_to_sell`.
+
+## Holiday Bundle and HOLIDAY10
+
+The Holiday Bundle is an optional +$20.00 upgrade to the duo, on sale from the 12/1 price change. It adds a Classic Pack, a Dreamy Pack, and 2 Memory Books. In the cart and at checkout it is one $79.99 package (product key `holiday`) that **replaces** the duo line. `api/_bundle.js` holds its contents, stock checks, and Stripe helpers.
+
+**Preview December:** `npm run dev:december` runs the site and API as if it were noon on December 1.
+
+**Stripe setup:** the bundle uses one Stripe product with a fixed ID (`sentimo_holiday_bundle`). The HOLIDAY10 coupon is 10% off that product only, so Stripe refuses the code on other carts and never discounts extras. To create them:
+
+1. Test mode: `npm run setup:holiday`
+2. Live mode, after deploying (so Stripe can load the photo): set `STRIPE_SECRET_KEY` to the live key in your terminal only, then run `npm run setup:holiday -- --live`. Never put the live key in `.env.local`.
+
+The script is safe to run again. Add `--ends=2026-12-31T23:59:59-05:00` (your date) to give HOLIDAY10 an expiration. Stripe cannot change a code's expiration later, so without `--ends`, deactivate the code in the Stripe Dashboard when the campaign ends. If checkout runs before the script, it creates the product, but the code will not work until the script has run.
+
+**Campaign link:** `https://www.sentimonotes.com/?bundle=holiday&promo=HOLIDAY10&utm_source=instagram#reserve`. It preselects the upgrade, and the cart shows the discount with a Remove button. Without `promo=`, shoppers can type the code at Stripe. If the site cannot apply a requested code, checkout stops, removes the code, and shows the new total. Stripe accepts one code per order, so codes cannot stack.
+
+**End the campaign:** set `ends_at` on `products.holiday` in `api/_config.js` and `HOLIDAY_ENDS_AT` in `public/assets/js/cart.js` to the same date, then deploy. Keep the `holiday` entry so existing orders and open checkouts still work.
 
 ## Shipping notifications
 

@@ -52,9 +52,9 @@
 
 
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="/assets/css/styles.css?v=20261129-waitlist" />
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261129-holiday" />
     <!-- Tailwind (built by npm run build:css) -->
-    <link rel="stylesheet" href="/assets/css/tailwind-main.css?v=20261129-family" />
+    <link rel="stylesheet" href="/assets/css/tailwind-main.css?v=20261129-holiday" />
     <link rel="canonical" href="https://www.sentimonotes.com/" />
     <script type="application/ld+json">
 {
@@ -317,7 +317,7 @@
     <!-- ===================== ORDER BLOCK ===================== -->
     <section id="reserve" class="pt-5 pb-10 lg:py-12 scroll-reveal">
         <div class="max-w-6xl mx-auto px-4 sm:px-6">
-            <!-- Desktop: gallery and the Memory Book story stack on the left, the order form spans both rows on the right. -->
+            <!-- Desktop: the gallery, Holiday Bundle card, and Memory Book story stack on the left; the order form spans both rows on the right. -->
             <div class="grid min-w-0 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] gap-5 lg:gap-x-12 lg:gap-y-8 items-start">
                 <!-- Image Carousel (Left) -->
                 <div class="relative w-full min-w-0 lg:col-start-1 lg:row-start-1">
@@ -375,7 +375,7 @@
                     <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                         <span id="price-current" class="text-[2rem] lg:text-[2.75rem] font-extrabold leading-none tracking-tight text-primary">$49.99</span>
                         <span id="price-original" class="text-base sm:text-lg lg:text-xl font-medium text-text-muted-light line-through dark:text-text-muted-dark">$69.99</span>
-                        <span id="sale-badge" class="whitespace-nowrap rounded-full bg-primary/10 px-2.5 py-1 text-xs sm:px-3 sm:text-sm font-bold text-primary"><span id="price-save">Save $20</span> &middot; ends 12/1</span>
+                        <span id="sale-badge" class="whitespace-nowrap rounded-full bg-primary/10 px-2.5 py-1 text-xs sm:px-3 sm:text-sm font-bold text-primary"><span id="price-save">Save $20</span><span id="sale-ends"> &middot; ends 12/1</span></span>
                     </div>
 
                     <p class="mt-3 flex items-center gap-2 text-sm text-text-muted-light dark:text-text-muted-dark">
@@ -448,6 +448,43 @@
                         </div>
                     </fieldset>
 
+                    <!-- Holiday Bundle upgrade (duo only, from 12/1). preorder.js shows this card and, on desktop,
+                         moves it into #bundle-slot-gallery under the photos. Its prices come from cart.js. -->
+                    <div id="bundle-slot-form">
+                        <div id="bundle-upgrade" class="bundle-card mt-5 hidden lg:mt-0">
+                            <label class="bundle-layout">
+                                <img src="/assets/opt/bundle/holiday-bundle-400.webp"
+                                     srcset="/assets/opt/bundle/holiday-bundle-400.webp 400w, /assets/opt/bundle/holiday-bundle-800.webp 800w"
+                                     sizes="(min-width: 640px) 260px, 112px"
+                                     width="800" height="800" loading="lazy" decoding="async"
+                                     alt="Three white sticker rolls, five assorted sticker rolls, and two kraft Sentimo Memory Books"
+                                     class="bundle-photo" />
+                                <span class="bundle-head">
+                                    <span class="inline-block rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">Limited holiday offer</span>
+                                    <span class="mt-2 flex items-start gap-2.5">
+                                        <input id="bundle-checkbox" type="checkbox" aria-labelledby="bundle-title bundle-price" aria-describedby="bundle-desc bundle-status" class="mt-0.5 h-5 w-5 flex-none rounded border-gray-300 text-primary focus:ring-primary disabled:opacity-50 dark:border-gray-600 dark:bg-surface-dark" />
+                                        <span id="bundle-title" class="text-lg font-extrabold leading-tight tracking-tight sm:text-[1.375rem]">Make it a Holiday Bundle</span>
+                                    </span>
+                                    <span class="mt-1.5 flex flex-wrap items-baseline gap-x-2">
+                                        <span id="bundle-price" data-bundle-price="upgrade" class="text-lg font-extrabold text-primary">+$20.00</span>
+                                        <span class="text-xs text-text-muted-light dark:text-text-muted-dark"><span data-bundle-price="value">$24.97</span> combined accessory value</span>
+                                    </span>
+                                </span>
+                                <span class="bundle-body">
+                                    <span id="bundle-desc" class="block text-sm leading-snug text-text-muted-light dark:text-text-muted-dark">Everything you need to send, print, and treasure your favorite memories together.</span>
+                                    <span class="mt-2.5 block space-y-1.5 text-sm leading-snug">
+                                        <span class="flex justify-between gap-3"><span><strong class="font-bold">Classic Pack</strong> &middot; 3 white sticker rolls</span><span data-bundle-price="classic" class="text-text-muted-light dark:text-text-muted-dark">$6.99</span></span>
+                                        <span class="flex justify-between gap-3"><span><strong class="font-bold">Dreamy Pack</strong> &middot; 5 assorted sticker rolls</span><span data-bundle-price="dreamy" class="text-text-muted-light dark:text-text-muted-dark">$9.99</span></span>
+                                        <span class="flex justify-between gap-3"><span><strong class="font-bold">2 Memory Books</strong> &middot; one for each of you</span><span data-bundle-price="books" class="text-text-muted-light dark:text-text-muted-dark">$7.99</span></span>
+                                    </span>
+                                    <span class="mt-2.5 block text-sm font-bold text-primary">Save <span data-bundle-price="save">$4.97</span> on accessories.</span>
+                                </span>
+                            </label>
+                            <p id="bundle-promo" class="mx-4 mb-4 hidden rounded-xl bg-green-50 px-3 py-2 text-sm font-medium text-green-800 dark:bg-green-900/20 dark:text-green-300" aria-live="polite"></p>
+                            <p id="bundle-status" class="mx-4 mb-4 hidden text-sm font-medium" role="status"></p>
+                        </div>
+                    </div>
+
                     <!-- Quantity -->
                     <div class="mt-5 flex items-center justify-between gap-3">
                         <span id="quantity-label" class="text-[0.9375rem] font-bold">Quantity of sets</span>
@@ -474,6 +511,9 @@
                         </h3>
                         <p class="mt-0.5 text-sm text-text-muted-light dark:text-text-muted-dark">A little extra to make every note more special.</p>
 
+                        <!-- Says which accessory picks changed when the Holiday Bundle is turned on or off. -->
+                        <p id="accessories-restored" class="mt-3 hidden rounded-xl bg-primary/10 px-3 py-2 text-sm" role="status"></p>
+
                         <!-- Extra sticker paper: open by default, collapsible on mobile, always open on desktop -->
                         <details id="paper" open class="paper-refills accessory-group mt-3">
                             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 lg:cursor-default lg:pb-2">
@@ -485,7 +525,7 @@
                                     <label class="flex cursor-pointer items-center gap-3">
                                         <input type="checkbox" value="classic" class="refill-checkbox h-5 w-5 flex-none rounded border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-surface-dark" />
                                         <span class="flex h-10 w-16 flex-none items-center justify-center"><img src="/assets/cutouts/paper-classic.webp" alt="" loading="lazy" class="h-10 w-10 object-contain" /></span>
-                                        <span class="min-w-0 flex-1 text-sm leading-snug"><strong class="font-bold">Classic</strong> <span class="text-text-muted-light dark:text-text-muted-dark">&middot; 3 white rolls</span></span>
+                                        <span class="min-w-0 flex-1 text-sm leading-snug"><strong class="font-bold">Classic</strong> <span class="text-text-muted-light dark:text-text-muted-dark">&middot; 3 white rolls</span> <span data-included="paper:classic" class="hidden text-xs font-bold text-primary"></span></span>
                                         <span data-refill-price="classic" class="flex-none text-right text-sm leading-tight"><strong data-refill-now class="font-bold">$6.99</strong></span>
                                     </label>
                                     <div data-refill-stepper class="mt-2 hidden items-center gap-3 pl-[6.75rem]">
@@ -501,7 +541,7 @@
                                     <label class="flex cursor-pointer items-center gap-3">
                                         <input type="checkbox" value="dreamy" class="refill-checkbox h-5 w-5 flex-none rounded border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-surface-dark" />
                                         <span class="flex h-10 w-16 flex-none items-center justify-center"><img src="/assets/cutouts/paper-dreamy-row.webp" alt="" loading="lazy" class="h-8 w-16 object-contain" /></span>
-                                        <span class="min-w-0 flex-1 text-sm leading-snug"><strong class="font-bold">Dreamy</strong> <span class="text-text-muted-light dark:text-text-muted-dark">&middot; 5 rolls: White, Lavender, Yellow, Pink, Blue</span></span>
+                                        <span class="min-w-0 flex-1 text-sm leading-snug"><strong class="font-bold">Dreamy</strong> <span class="text-text-muted-light dark:text-text-muted-dark">&middot; 5 rolls: White, Lavender, Yellow, Pink, Blue</span> <span data-included="paper:dreamy" class="hidden text-xs font-bold text-primary"></span></span>
                                         <span data-refill-price="dreamy" class="flex-none text-right text-sm leading-tight"><strong data-refill-now class="font-bold">$9.99</strong></span>
                                     </label>
                                     <div data-refill-stepper class="mt-2 hidden items-center gap-3 pl-[6.75rem]">
@@ -558,6 +598,7 @@
                                         <span class="min-w-0 flex-1 text-sm leading-snug">
                                             <strong class="block font-bold">Memory Book Duo</strong>
                                             <span class="block text-xs text-text-muted-light dark:text-text-muted-dark">2 books &middot; One for each of you</span>
+                                            <span data-included="books:duo" class="hidden text-xs font-bold text-primary"></span>
                                         </span>
                                         <strong data-book-now class="flex-none text-sm font-bold">$7.99</strong>
                                     </button>
@@ -574,7 +615,7 @@
                         </div>
 
                         <!-- Shown when more than one set is chosen: accessories do not multiply with sets. -->
-                        <p id="accessories-per-order" class="mt-2 hidden px-1 text-xs text-text-muted-light dark:text-text-muted-dark">Paper and Memory Books are added once per order, not per set. Use their quantity buttons to add more.</p>
+                        <p id="accessories-per-order" class="mt-2 hidden px-1 text-xs text-text-muted-light dark:text-text-muted-dark">Paper and Memory Books you add here are added once per order, not per set. Use their quantity buttons to add more.</p>
                         <button id="paper-only-btn" type="button" class="mt-2 hidden px-1 text-left text-sm font-medium text-primary underline underline-offset-2 hover:text-primary-hover" data-track="click_paper_only" data-track-location="order_form">Only need accessories? Add them without a printer</button>
                     </div>
 
@@ -584,8 +625,10 @@
                     </button>
                 </div>
 
-                <!-- Memory Book story: under the gallery on desktop, after the order form on phones -->
-                <section id="memory-book-story" class="memory-story min-w-0 lg:col-start-1 lg:row-start-2" aria-labelledby="memory-story-title">
+                <!-- Under the gallery on desktop, after the order form on phones: the Holiday Bundle card (desktop only), then the Memory Book story -->
+                <div class="min-w-0 space-y-5 lg:col-start-1 lg:row-start-2 lg:space-y-6">
+                <div id="bundle-slot-gallery" class="empty:hidden"></div>
+                <section id="memory-book-story" class="memory-story min-w-0" aria-labelledby="memory-story-title">
                     <div class="grid items-center gap-5 overflow-hidden rounded-2xl border border-gray-100 bg-surface-light p-4 shadow-card dark:border-gray-800 dark:bg-surface-dark sm:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)] sm:gap-6 sm:p-5">
                         <img src="/assets/opt/books/memory-book-open-800.webp"
                              srcset="/assets/opt/books/memory-book-open-400.webp 400w, /assets/opt/books/memory-book-open-800.webp 800w, /assets/opt/books/memory-book-open.webp 1254w"
@@ -609,6 +652,7 @@
                         </div>
                     </div>
                 </section>
+                </div>
             </div>
         </div>
     </section>
@@ -1087,8 +1131,8 @@
     <script src="/assets/js/main.js?v=20261124-sticky"></script>
     <script src="/assets/js/shipping-waitlist.js?v=20261129-waitlist"></script>
     <script src="/assets/js/shipping.js?v=20261129-waitlist"></script>
-    <script src="/assets/js/cart.js?v=20261125-books"></script>
-    <script src="/assets/js/preorder.js?v=20261125-books"></script>
+    <script src="/assets/js/cart.js?v=20261129-holiday"></script>
+    <script src="/assets/js/preorder.js?v=20261129-holiday"></script>
 
     <!-- Carousel Script -->
     <script>

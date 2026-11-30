@@ -516,6 +516,90 @@ img[src] {
     border-radius: 0.5rem;
 }
 
+/* Holiday Bundle upgrade card. Phones: photo beside the heading, details below.
+   Wider: photo on the left, everything else on the right. */
+.bundle-card {
+    border: 2px solid #FAD0DE;
+    border-radius: 1.5rem;
+    background: #FFFFFF;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.bundle-layout {
+    display: grid;
+    grid-template: "photo head" auto "body body" auto / 7rem minmax(0, 1fr);
+    gap: 0.875rem;
+    align-items: center;
+    padding: 1rem;
+    cursor: pointer;
+}
+
+.bundle-photo {
+    grid-area: photo;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 1rem;
+    object-fit: cover;
+    background: #FFFFFF;
+}
+
+.bundle-head {
+    grid-area: head;
+}
+
+.bundle-body {
+    grid-area: body;
+}
+
+@media (min-width: 640px) {
+    .bundle-layout {
+        grid-template: "photo head" auto "photo body" auto / minmax(0, 0.7fr) minmax(0, 1fr);
+        gap: 0.75rem 1.25rem;
+    }
+
+    .bundle-head {
+        align-self: end;
+    }
+
+    .bundle-body {
+        align-self: start;
+    }
+}
+
+.bundle-card:not(.is-unavailable):hover {
+    border-color: rgba(245, 63, 123, 0.45);
+}
+
+.bundle-card.is-selected {
+    border-color: #F53F7B;
+    background: #FFF5F8;
+    box-shadow: 0 0 0 3px rgba(245, 63, 123, 0.14);
+}
+
+.bundle-card:has(#bundle-checkbox:focus-visible) {
+    outline: 2px solid #F53F7B;
+    outline-offset: 2px;
+}
+
+.bundle-card.is-unavailable .bundle-layout {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.dark .bundle-card {
+    border-color: rgba(245, 63, 123, 0.35);
+    background: #27272A;
+}
+
+.dark .bundle-card.is-selected {
+    border-color: #F53F7B;
+    background: rgba(245, 63, 123, 0.1);
+}
+
+[data-included]:not(.hidden) {
+    display: block;
+}
+
 /* The ship-to select draws its own arrow inside the bordered row. */
 .ship-to select {
     background-position: right 0.75rem center;

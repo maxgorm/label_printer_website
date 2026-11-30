@@ -108,8 +108,10 @@ for (const body of [
 test('printer prices end in .99 and shipping is free on printer orders', async () => {
   assert.equal(config.products.single.unit_price_cents, 2999);
   assert.equal(config.products.duo.unit_price_cents, 4999);
-  assert.equal(config.products.single.original_price, '$49.99');
-  assert.equal(config.products.duo.original_price, '$69.99');
+  assert.equal(config.products.single.regular_price_cents, 4999);
+  assert.equal(config.products.duo.regular_price_cents, 6999);
+  assert.equal(config.products.single.next_regular_price_cents, 3999);
+  assert.equal(config.products.duo.next_regular_price_cents, 6999);
   const { res, requests } = await invoke({ product: 'duo', colors: ['pink', 'white'], quantity: 1 });
   assert.equal(res.statusCode, 200);
   const { params } = requests[0];
@@ -194,11 +196,11 @@ test('retired Sweet and Bright packs can no longer be bought', async () => {
   }
 });
 
-test('printer prices switch to regular prices when the sale ends on 12/1', async () => {
+test('printer prices change to $34.99 and $59.99 when the sale ends on 12/1', async () => {
   const cases = [
     ['2026-11-30T23:59:59-05:00', '2999', '4999'],
-    ['2026-12-01T00:00:00-05:00', '4999', '6999'],
-    ['2027-01-15T12:00:00-05:00', '4999', '6999'],
+    ['2026-12-01T00:00:00-05:00', '3499', '5999'],
+    ['2027-01-15T12:00:00-05:00', '3499', '5999'],
   ];
   try {
     for (const [when, single, duo] of cases) {

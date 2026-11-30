@@ -1,6 +1,7 @@
 /**
  * Local dev server: serves public/ and runs api/*.js the way Vercel does,
  * so checkout works on localhost without the Vercel CLI.
+ * `--now=2026-12-01T12:00:00-05:00` previews the site (pages and API) as if it were that moment.
  * Secrets come from .env.local (git-ignored). Use a Stripe TEST key (sk_test_...).
  */
 import { createServer } from 'node:http';
@@ -23,6 +24,22 @@ if (process.env.STRIPE_SECRET_KEY?.startsWith('sk_live')) {
   console.error('Refusing to start: .env.local has a LIVE Stripe key. Use a test key (sk_test_...) locally.');
   process.exit(1);
 }
+
+// Date preview: shift the clock here for the API and in each page for its scripts.
+const nowArg = process.argv.find((arg) => arg.startsWith('--now='))?.slice('--now='.length);
+const clockShift = nowArg ? new Date(nowArg).getTime() - Date.now() : 0;
+if (Number.isNaN(clockShift)) throw new Error('--now must be a date like 2026-12-01T12:00:00-05:00');
+const shiftClock = (offset) => {
+  const RealDate = Date;
+  globalThis.Date = class extends RealDate {
+    constructor(...args) {
+      if (args.length) super(...args);
+      else super(RealDate.now() + offset);
+    }
+    static now() { return RealDate.now() + offset; }
+  };
+};
+if (clockShift) shiftClock(clockShift);
 
 async function runApi(name, req, res) {
   const file = join(ROOT, 'api', `${name}.js`);
@@ -53,7 +70,10 @@ async function serveStatic(pathname, res) {
   const file = normalize(join(PUBLIC_DIR, decodeURIComponent(path)));
   if (!file.startsWith(PUBLIC_DIR)) return notFound(res);
   try {
-    const body = await readFile(file);
+    let body = await readFile(file);
+    if (clockShift && extname(file) === '.html') {
+      body = body.toString().replace('<head>', `<head><script>(${shiftClock})(${clockShift})</script>`);
+    }
     res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
     res.end(body);
   } catch {
@@ -83,6 +103,6 @@ createServer(async (req, res) => {
     res.end(JSON.stringify({ error: 'Dev server error', detail: err.message }));
   }
 }).listen(PORT, () => {
-  console.log(`Sentimo dev server on http://localhost:${PORT}`);
+  console.log(`Sentimo dev server on http://localhost:${PORT}${clockShift ? ` as of ${nowArg}` : ''}`);
   if (!process.env.STRIPE_SECRET_KEY) console.log('No STRIPE_SECRET_KEY in .env.local: checkout will return an error.');
 });
