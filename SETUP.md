@@ -162,7 +162,7 @@ products.single.unit_price_cents: 2999,    // until sale_ends_at (regular_price_
 products.single.next_price_cents: 3499,    // from sale_ends_at (next_regular_price_cents: 3999)
 products.duo.unit_price_cents: 4999,       // until sale_ends_at (regular_price_cents: 6999)
 products.duo.next_price_cents: 5999,       // from sale_ends_at (next_regular_price_cents: 6999)
-products.holiday.unit_price_cents: 7999,   // complete Holiday Bundle (starts_at / ends_at)
+products.holiday.unit_price_cents: 6999,   // complete Holiday Bundle until sale_ends_at (next_price_cents: 7999; ends_at)
 paper_bundles.*.price_cents: 699 / 999,    // Classic / Dreamy (in cents)
 paper_bundles.*.addon_price_cents: 499 / 699, // add-on price, 1 per order, printer orders only
 shipping_flat_cents: 499,               // under the free-shipping threshold
@@ -235,7 +235,7 @@ Paper orders ship with the printers (Fall 2026). Each order shows `paper_bundles
 
 ## Holiday Bundle and HOLIDAY10
 
-The Holiday Bundle is an optional +$20.00 upgrade to the duo, on sale from the 12/1 price change. It adds a Classic Pack, a Dreamy Pack, and 2 Memory Books. In the cart and at checkout it is one $79.99 package (product key `holiday`) that **replaces** the duo line. `api/_bundle.js` holds its contents, stock checks, and Stripe helpers.
+The Holiday Bundle is an optional +$20.00 upgrade to the duo. It adds a Classic Pack, a Dreamy Pack, and 2 Memory Books. In the cart and at checkout it is one package ($69.99 until `sale_ends_at`, then $79.99) (product key `holiday`) that **replaces** the duo line. `api/_bundle.js` holds its contents, stock checks, and Stripe helpers.
 
 **Preview December:** `npm run dev:december` runs the site and API as if it were noon on December 1.
 

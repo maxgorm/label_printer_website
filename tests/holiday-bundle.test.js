@@ -107,21 +107,26 @@ async function checkout(body, { promotions = [goodPromotion], onSession } = {}) 
 test('the bundle costs the December duo price plus $20, saving $4.97 and $14.97', () => {
   const { products, paper_bundles: paper, memory_books: books } = PREORDER_CONFIG;
   const accessories = paper.classic.price_cents + paper.dreamy.price_cents + books.duo.price_cents;
-  const total = products.holiday.unit_price_cents;
+  const total = products.holiday.next_price_cents;
   assert.equal(total - products.duo.next_price_cents, 2000);
+  assert.equal(products.holiday.unit_price_cents - products.duo.unit_price_cents, 2000);
   assert.equal(accessories, 2497);
   assert.equal(accessories - 2000, 497);
   assert.equal(products.duo.next_regular_price_cents + accessories - total, 1497);
   assert.equal(total - Math.round(total / 10), 7199);
 });
 
-test('the bundle cannot be bought before December 1 or after its end date', async () => {
+test('the bundle is $69.99 until December 1, then $79.99, and cannot be bought after its end date', async () => {
   const holiday = PREORDER_CONFIG.products.holiday;
   try {
     mock.timers.setTime(new Date('2026-11-30T23:59:59-05:00').getTime());
-    assert.equal((await checkout({ items: [bundle()] })).res.statusCode, 400);
+    const before = await checkout({ items: [bundle()] });
+    assert.equal(before.res.statusCode, 200);
+    assert.equal(before.params.get('line_items[0][price_data][unit_amount]'), '6999');
+    assert.equal(before.params.get('metadata[unit_price_cents]'), '6999');
     mock.timers.setTime(new Date('2026-12-01T00:00:00-05:00').getTime());
-    assert.equal((await checkout({ items: [bundle()] })).res.statusCode, 200);
+    const after = await checkout({ items: [bundle()] });
+    assert.equal(after.params.get('line_items[0][price_data][unit_amount]'), '7999');
     holiday.ends_at = '2026-12-01T00:00:00-05:00';
     const ended = await checkout({ items: [bundle()] });
     assert.equal(ended.res.statusCode, 400);
@@ -285,10 +290,10 @@ test('bundle availability explains a missing component and hides real stock leve
     assert.match(body.reason, /sticker paper/);
   });
   try {
-    mock.timers.setTime(new Date('2026-11-30T12:00:00-05:00').getTime());
+    PREORDER_CONFIG.products.holiday.ends_at = '2026-12-01T00:00:00-05:00';
     assert.equal((await check()).available, false);
   } finally {
-    mock.timers.setTime(DECEMBER);
+    PREORDER_CONFIG.products.holiday.ends_at = null;
   }
 });
 

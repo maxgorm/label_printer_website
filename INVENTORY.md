@@ -41,7 +41,7 @@ SELECT * FROM public.book_stock;
 
 ## Holiday Bundle
 
-From December 1, 2026 the duo has an optional Holiday Bundle upgrade. It has no stock of its own. Each bundle uses 2 printers, 1 Classic Pack (3 white rolls), 1 Dreamy Pack (5 rolls), and 2 Memory Books. These are already in the order's `color_counts`, `paper_bundles`, `roll_counts`, and `memory_book_count`, together with any extras, so reserving, shipping, cancelling, and refunding work as they do for other orders. Do not add stock movements for a bundle. In `cart_items` a bundle is one line, and its `includes` lists what is inside each bundle; do not count those again.
+The duo has an optional Holiday Bundle upgrade. It has no stock of its own. Each bundle uses 2 printers, 1 Classic Pack (3 white rolls), 1 Dreamy Pack (5 rolls), and 2 Memory Books. These are already in the order's `color_counts`, `paper_bundles`, `roll_counts`, and `memory_book_count`, together with any extras, so reserving, shipping, cancelling, and refunding work as they do for other orders. Do not add stock movements for a bundle. In `cart_items` a bundle is one line, and its `includes` lists what is inside each bundle; do not count those again.
 
 The site turns the upgrade off and says why when a component runs out, and checkout checks the whole cart again. Unlike other orders, bundle orders also check printer stock, so keep `inventory_movements` up to date.
 
