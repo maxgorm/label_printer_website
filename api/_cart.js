@@ -1,4 +1,4 @@
-import PREORDER_CONFIG from './_config.js';
+import PREORDER_CONFIG, { isProductOnSale } from './_config.js';
 import { normalizePaperAddon, normalizePaperItems } from './_paper.js';
 import { normalizeBookItems } from './_books.js';
 
@@ -18,6 +18,7 @@ export const MAX_PRINTER_PACKAGES = 10;
  *   [{ type: 'printer', product: 'duo', colors: ['pink', 'white'], quantity: 1 },
  *    { type: 'paper', bundle: 'classic', quantity: 2 },
  *    { type: 'book', variant: 'duo', quantity: 1 }]
+ * A Holiday Bundle is a printer item with product 'holiday'; its accessories are implied.
  * Older cached pages send `product`, `colors`, `quantity`, and `paper`; those are
  * mapped to the same shape so they keep working.
  *
@@ -64,8 +65,11 @@ export function normalizeCart(body = {}) {
   if (printerInput.length > MAX_PRINTER_LINES) return { error: 'Too many printers in your cart' };
   const merged = new Map();
   for (const line of printerInput) {
-    const product = PRODUCTS[line?.product];
+    const product = Object.hasOwn(PRODUCTS, line?.product) ? PRODUCTS[line.product] : null;
     if (!product) return { error: 'Invalid product selection' };
+    if (!isProductOnSale(product)) {
+      return { error: 'The Holiday Bundle is not available right now. Please remove it from your cart.' };
+    }
     const { colors } = line;
     if (!Array.isArray(colors) || colors.length !== product.printer_count || colors.some((c) => !COLORS.includes(c))) {
       const n = product.printer_count;
@@ -97,7 +101,7 @@ export function normalizeCart(body = {}) {
 
 /** Readable printer line, e.g. "2-Pack × 1 (Pink, White)". */
 export function describePrinterLine({ product, colors, quantity }) {
-  const label = product === 'duo' ? '2-Pack' : 'Single Printer';
+  const label = { duo: '2-Pack', holiday: 'Holiday Bundle' }[product] || 'Single Printer';
   const colorText = colors.map((c) => PREORDER_CONFIG.color_labels[c] || c).join(', ');
   return `${label} × ${quantity} (${colorText})`;
 }

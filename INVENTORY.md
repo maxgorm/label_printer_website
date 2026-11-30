@@ -39,6 +39,14 @@ Apply `supabase/migration_010_memory_books.sql` after migration 009 and before d
 SELECT * FROM public.book_stock;
 ```
 
+## Holiday Bundle
+
+From December 1, 2026 the duo has an optional Holiday Bundle upgrade. It has no stock of its own. Each bundle uses 2 printers, 1 Classic Pack (3 white rolls), 1 Dreamy Pack (5 rolls), and 2 Memory Books. These are already in the order's `color_counts`, `paper_bundles`, `roll_counts`, and `memory_book_count`, together with any extras, so reserving, shipping, cancelling, and refunding work as they do for other orders. Do not add stock movements for a bundle. In `cart_items` a bundle is one line, and its `includes` lists what is inside each bundle; do not count those again.
+
+The site turns the upgrade off and says why when a component runs out, and checkout checks the whole cart again. Unlike other orders, bundle orders also check printer stock, so keep `inventory_movements` up to date.
+
+`supabase/migration_011_holiday_bundle.sql` adds `package_counts` (such as `{"holiday":1}`), plus `subtotal_amount`, `discount_amount`, and `promotion_code` as charged by Stripe. Until it is applied, orders still save, with the bundle contents and discount in `notes`.
+
 ## Shipping and tracking
 
 Set `tracking_number` (and optionally `tracking_carrier`) and `fulfillment_status = 'shipped'` on an order. A Supabase Database Webhook calls `/api/shipment-notify`, which emails the customer once and sets `shipping_email_sent_at`. See `SETUP.md`.

@@ -1,6 +1,6 @@
 /**
  * Sentimo Order Form
- * Handles: set (Single or Duo-Pack), colors, quantity, sale pricing (ends 12/1), the shipping
+ * Handles: set (Single or Duo-Pack), colors, the Holiday Bundle upgrade, quantity, sale pricing, the shipping
  * line for the chosen country, the "Make it yours" accessories (sticker paper and Memory Books),
  * and the add-to-cart button with the live total. cart.js handles the cart, checkout, the paper add-on offer, and Stripe.
  */
@@ -19,6 +19,7 @@
   const priceOriginal = $('price-original');
   const priceSave = $('price-save');
   const saleBadge = $('sale-badge');
+  const saleEnds = $('sale-ends');
   const shippingNote = $('order-shipping-note');
   const dutiesNote = $('order-duties-note');
   const quantityLabel = $('quantity-label');
@@ -57,11 +58,19 @@
       contentName: 'Sentimo 2-Pack',
     },
   };
+  // The upgrade keeps the duo's copy and changes only the button.
+  COPY.holiday = { ...COPY.duo, cta: 'Add Holiday Bundle to Cart', contentName: 'Sentimo Holiday Bundle' };
 
   // Start from what the markup checks: the Duo-Pack in pink and white.
   let selectedProduct = document.querySelector('input[name="product"]:checked')?.value || 'duo';
   const selectedColors = [0, 1].map((i) => document.querySelector(`input[name="printer-color-${i}"]:checked`)?.value || null);
   let quantity = 1;
+  let bundleOn = false;
+
+  // What the form is selling: the chosen set, or the Holiday Bundle in place of the duo.
+  function purchaseKey() {
+    return bundleOn ? 'holiday' : selectedProduct;
+  }
 
   // ===================== ANALYTICS =====================
   function trackEvent(eventName, data) {
@@ -78,10 +87,10 @@
     const viewObserver = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       viewObserver.disconnect();
-      const product = CATALOG.products[selectedProduct];
+      const product = CATALOG.products[purchaseKey()];
       window.SentimoTrack?.track('ViewContent', {
         content_ids: [product.slug],
-        content_name: COPY[selectedProduct].contentName,
+        content_name: COPY[purchaseKey()].contentName,
         content_type: 'product',
         contents: [{ id: product.slug, quantity: 1 }],
         value: product.priceCents / 100,
@@ -100,7 +109,7 @@
     return selectedColors.slice(0, requiredColorCount()).every(Boolean);
   }
 
-  // Static markup shows sale prices; the catalog switches to regular prices once the sale ends.
+  // Static markup shows the prices until 12/1; the catalog switches to the December prices.
   document.querySelectorAll('[data-option-price]').forEach((el) => {
     el.textContent = fmt(CATALOG.products[el.dataset.optionPrice].priceCents);
   });
@@ -111,17 +120,19 @@
     if (orderTitle) orderTitle.textContent = copy.title;
     if (orderSubtitle) orderSubtitle.textContent = copy.subtitle;
     if (quantityLabel) quantityLabel.textContent = copy.quantity;
-    if (priceCurrent) priceCurrent.textContent = fmt(product.priceCents);
-    const onSale = Boolean(product.originalCents);
+    if (priceCurrent) priceCurrent.textContent = fmt(CATALOG.products[purchaseKey()].priceCents);
+    // For the bundle, compare with the combined regular prices of its parts. That is a value,
+    // not a former price, so it is not struck through.
+    const compareCents = product.originalCents + (bundleOn ? includedValueCents() : 0);
     if (priceOriginal) {
-      priceOriginal.textContent = onSale ? fmt(product.originalCents) : '';
-      priceOriginal.classList.toggle('hidden', !onSale);
+      priceOriginal.textContent = fmt(compareCents) + (bundleOn ? ' value' : '');
+      priceOriginal.classList.toggle('line-through', !bundleOn);
     }
-    if (saleBadge) saleBadge.classList.toggle('hidden', !onSale);
-    if (priceSave && onSale) {
-      const saveCents = product.originalCents - product.priceCents;
+    if (priceSave) {
+      const saveCents = compareCents - CATALOG.products[purchaseKey()].priceCents;
       priceSave.textContent = `Save ${saveCents % 100 === 0 ? '$' + saveCents / 100 : fmt(saveCents)}`;
     }
+    if (saleEnds) saleEnds.textContent = CATALOG.saleEndsLabel ? ` · ends ${CATALOG.saleEndsLabel}` : '';
     productOptions.forEach((option) => {
       option.classList.toggle('is-selected', option.dataset.productOption === selectedProduct);
     });
@@ -150,7 +161,9 @@
     radio.addEventListener('change', () => {
       if (!radio.checked) return;
       selectedProduct = radio.value;
+      if (selectedProduct !== 'duo') setBundle(false, 'switched_set');
       renderProduct();
+      renderBundle();
     });
   });
 
@@ -158,6 +171,7 @@
     radio.addEventListener('change', () => {
       selectedColors[Number(radio.dataset.printerIndex)] = radio.value;
       renderColors();
+      renderBundle();
     });
   });
 
@@ -180,6 +194,7 @@
   function setQuantity(next) {
     quantity = Math.max(MIN_QTY, Math.min(MAX_QTY, next));
     if (qtyDisplay) qtyDisplay.textContent = String(quantity);
+    renderIncluded();
     renderCta();
   }
 
@@ -340,27 +355,209 @@
   const lowestBookCents = Math.min(...Object.values(CATALOG.books).map((book) => book.priceCents));
   document.querySelectorAll('[data-book-from]').forEach((el) => { el.textContent = fmt(lowestBookCents); });
 
+  // ===================== HOLIDAY BUNDLE =====================
+  // An optional upgrade to the duo, off by default. The accessories inside it are marked
+  // "included" below; anything selected there while the upgrade is on is a paid extra.
+  const bundleCard = $('bundle-upgrade');
+  const bundleBox = $('bundle-checkbox');
+  const bundleStatus = $('bundle-status');
+  const bundlePromo = $('bundle-promo');
+  const accessoriesNote = $('accessories-restored');
+  const holiday = CATALOG.products.holiday || null;
+  // From /api/bundle-availability. Until it answers (or if it fails), the upgrade can be
+  // chosen; checkout checks stock again.
+  let stock = { available: true, reason: null, printers: null };
+  // Accessories picked before the upgrade was turned on, brought back when it is turned off.
+  let savedAccessories = null;
+
+  function includedValueCents() {
+    if (!holiday) return 0;
+    const { paper, books } = holiday.includes;
+    return Object.entries(paper).reduce((sum, [bundle, n]) => sum + CATALOG.paper[bundle].priceCents * n, 0) +
+      Object.entries(books).reduce((sum, [variant, n]) => sum + CATALOG.books[variant].priceCents * n, 0);
+  }
+
+  // Why the upgrade can't be added with the chosen colors, or null.
+  function bundleProblem() {
+    if (!stock.available) return stock.reason || 'it is not available right now';
+    if (!stock.printers) return null;
+    const colors = selectedColors.slice(0, holiday.printerCount);
+    const short = colors.find((color) => color && stock.printers[color] < colors.filter((c) => c === color).length);
+    return short ? `there are not enough ${CATALOG.colors[short]} printers in stock` : null;
+  }
+
+  function accessoryNames(paper, books) {
+    return [
+      ...paper.map(({ bundle, quantity: n }) => `${n} × ${CATALOG.paper[bundle].name}`),
+      ...books.map(({ variant, quantity: n }) => `${n} × ${CATALOG.books[variant].name}`),
+    ].join(', ');
+  }
+
+  function showAccessoriesNote(text) {
+    if (!accessoriesNote) return;
+    accessoriesNote.textContent = text;
+    accessoriesNote.classList.toggle('hidden', !text);
+  }
+
+  function clearAccessories() {
+    refillBoxes.forEach((box) => { box.checked = false; });
+    Object.keys(refillQty).forEach((bundle) => { refillQty[bundle] = 1; });
+    selectedBook = null;
+    Object.keys(bookQty).forEach((variant) => { bookQty[variant] = 1; });
+  }
+
+  function setBundle(on, location) {
+    if (!holiday || on === bundleOn) return;
+    bundleOn = on;
+    if (on) {
+      const paper = checkedRefills();
+      const books = checkedBooks();
+      savedAccessories = paper.length || books.length ? { paper, books } : null;
+      if (savedAccessories) {
+        clearAccessories();
+        showAccessoriesNote('Your bundle includes paper and Memory Books, so we cleared your other picks. Select any you still want as extras.');
+      } else {
+        showAccessoriesNote('');
+      }
+    } else {
+      // Extras picked during the upgrade stay. Earlier picks return only where there is no newer one.
+      const restored = { paper: [], books: [] };
+      const kept = checkedRefills().map((line) => line.bundle);
+      (savedAccessories?.paper || []).filter((line) => !kept.includes(line.bundle)).forEach((line) => {
+        const box = Array.from(refillBoxes).find((input) => input.value === line.bundle);
+        if (!box) return;
+        box.checked = true;
+        refillQty[line.bundle] = line.quantity;
+        restored.paper.push(line);
+      });
+      const [book] = savedAccessories?.books || [];
+      if (book && !selectedBook) {
+        selectedBook = book.variant;
+        bookQty[book.variant] = book.quantity;
+        restored.books.push(book);
+      }
+      savedAccessories = null;
+      const names = accessoryNames(restored.paper, restored.books);
+      showAccessoriesNote(names ? `We added your earlier picks back to your total: ${names}.` : '');
+    }
+    trackEvent(on ? 'holiday_bundle_selected' : 'holiday_bundle_removed', { location });
+    renderProduct();
+    renderRefills();
+    renderBooks();
+    renderBundle();
+  }
+
+  // "1 included" labels on the accessories inside the bundle, for every set in the form.
+  function renderIncluded() {
+    document.querySelectorAll('[data-included]').forEach((label) => {
+      const [group, key] = label.dataset.included.split(':');
+      const each = bundleOn ? holiday.includes[group][key] || 0 : 0;
+      label.textContent = each ? `${each * quantity} included · select to add extra` : '';
+      label.classList.toggle('hidden', !each);
+    });
+  }
+
+  function renderBundle() {
+    if (!bundleCard) return;
+    const offered = Boolean(holiday) && selectedProduct === 'duo';
+    bundleCard.classList.toggle('hidden', !offered);
+    renderIncluded();
+    if (!offered) return;
+    const problem = bundleProblem();
+    if (problem && bundleOn) {
+      setBundle(false, 'out_of_stock'); // Renders again with the upgrade off.
+      return;
+    }
+    bundleBox.checked = bundleOn;
+    bundleBox.disabled = Boolean(problem);
+    bundleCard.classList.toggle('is-selected', bundleOn);
+    bundleCard.classList.toggle('is-unavailable', Boolean(problem));
+    bundleStatus.textContent = problem ? `The Holiday Bundle can't be added because ${problem}.` : '';
+    bundleStatus.classList.toggle('hidden', !problem);
+    const code = cart.promo();
+    bundlePromo.classList.toggle('hidden', !code || Boolean(problem));
+    if (code) {
+      const discounted = holiday.priceCents - Math.round(holiday.priceCents * CATALOG.promo.percentOff / 100);
+      bundlePromo.textContent = bundleOn
+        ? `${code} is ready: ${fmt(discounted)} per bundle in your cart.`
+        : `${code} only works with this upgrade. Add it to pay ${fmt(discounted)} for everything.`;
+    }
+  }
+
+  if (holiday && bundleCard) {
+    // On desktop the card sits under the photos, where it has room. On phones that spot comes
+    // after the add-to-cart button, so the same card goes right under the colors instead.
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const placeCard = () => {
+      const slot = $(wide.matches ? 'bundle-slot-gallery' : 'bundle-slot-form');
+      if (bundleCard.parentElement === slot) return;
+      const hadFocus = document.activeElement === bundleBox;
+      slot.appendChild(bundleCard);
+      if (hadFocus) bundleBox.focus({ preventScroll: true });
+    };
+    wide.addEventListener?.('change', placeCard);
+    placeCard();
+
+    // The card's prices come from the catalog.
+    const value = includedValueCents();
+    const upgrade = holiday.priceCents - CATALOG.products.duo.priceCents;
+    const prices = {
+      upgrade: `+${fmt(upgrade)}`,
+      value: fmt(value),
+      save: fmt(value - upgrade),
+      classic: fmt(CATALOG.paper.classic.priceCents),
+      dreamy: fmt(CATALOG.paper.dreamy.priceCents),
+      books: fmt(CATALOG.books.duo.priceCents),
+    };
+    bundleCard.querySelectorAll('[data-bundle-price]').forEach((el) => { el.textContent = prices[el.dataset.bundlePrice]; });
+
+    bundleBox.addEventListener('change', () => setBundle(bundleBox.checked, 'order_form'));
+    cart.onChange(renderBundle);
+
+    // Campaign links: /?bundle=holiday&promo=HOLIDAY10#reserve. These only make a visible,
+    // changeable choice; the server and Stripe set the price and the discount.
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('promo')?.toUpperCase() === CATALOG.promo.code) {
+      // Use the link's code once, so removing it and reloading does not bring it back.
+      cart.setPromo(CATALOG.promo.code);
+      params.delete('promo');
+      const query = params.toString();
+      history.replaceState(null, '', window.location.pathname + (query ? `?${query}` : '') + window.location.hash);
+    }
+    if (params.get('bundle') === 'holiday') setBundle(selectedProduct === 'duo', 'campaign_link');
+
+    fetch('/api/bundle-availability')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!data) return;
+        stock = data;
+        renderBundle();
+      })
+      .catch(() => {});
+  }
+
   // ===================== ADD TO CART =====================
   // Printer sets × quantity, plus the per-order paper packs and Memory Books.
   function orderTotalCents() {
-    return CATALOG.products[selectedProduct].priceCents * quantity + paperCents(checkedRefills()) + bookCents(checkedBooks());
+    return CATALOG.products[purchaseKey()].priceCents * quantity + paperCents(checkedRefills()) + bookCents(checkedBooks());
   }
 
   function renderCta() {
-    const label = `${COPY[selectedProduct].cta} · ${fmt(orderTotalCents())}`;
+    const label = `${COPY[purchaseKey()].cta} · ${fmt(orderTotalCents())}`;
     ctaLabels.forEach((el) => { el.textContent = label; });
     if (preorderBtn) preorderBtn.disabled = !hasCompleteColorSelection();
     const hasAccessories = checkedRefills().length > 0 || checkedBooks().length > 0;
-    paperOnlyBtn?.classList.toggle('hidden', !hasAccessories);
+    paperOnlyBtn?.classList.toggle('hidden', !hasAccessories || bundleOn);
     perOrderNote?.classList.toggle('hidden', !(hasAccessories && quantity > 1));
   }
 
   function resetAfterAdd() {
     setQuantity(1);
-    refillBoxes.forEach((box) => { box.checked = false; });
-    Object.keys(refillQty).forEach((bundle) => { refillQty[bundle] = 1; });
-    selectedBook = null;
-    Object.keys(bookQty).forEach((variant) => { bookQty[variant] = 1; });
+    clearAccessories();
+    // The cart has what was chosen; start over with the plain set and nothing to bring back.
+    savedAccessories = null;
+    setBundle(false, 'added_to_cart');
+    showAccessoriesNote('');
     renderRefills();
     renderBooks();
   }
@@ -382,7 +579,7 @@
     addOnce(() => cart.addSet({
       printer: {
         type: 'printer',
-        product: selectedProduct,
+        product: purchaseKey(),
         colors: selectedColors.slice(0, requiredColorCount()),
         quantity,
       },
@@ -398,6 +595,27 @@
     addOnce(() => cart.addSet({ paper, books }));
   });
 
+  // ===================== SEARCH PRICES =====================
+  // Keep the page's product data for search engines on the live prices after 12/1.
+  function updateStructuredData() {
+    if (CATALOG.saleEndsLabel) return;
+    document.querySelectorAll('script[type="application/ld+json"]').forEach((script) => {
+      try {
+        const data = JSON.parse(script.textContent);
+        const product = (data['@graph'] || []).find((node) => node['@type'] === 'Product');
+        if (!product) return;
+        const [single, duo] = product.offers;
+        single.price = (CATALOG.products.single.priceCents / 100).toFixed(2);
+        duo.price = (CATALOG.products.duo.priceCents / 100).toFixed(2);
+        delete single.priceValidUntil;
+        delete duo.priceValidUntil;
+        script.textContent = JSON.stringify(data);
+      } catch (err) {
+        // Leave the markup as it is.
+      }
+    });
+  }
+
   // ===================== CTA TRACKING =====================
   // data-track names the event; data-track-location (optional) says which button sent it.
   document.querySelectorAll('[data-track]').forEach((el) => {
@@ -409,4 +627,6 @@
   renderProduct();
   renderRefills();
   renderBooks();
+  renderBundle();
+  updateStructuredData();
 })();
