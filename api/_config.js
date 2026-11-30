@@ -35,17 +35,17 @@ const PREORDER_CONFIG = {
     // The Holiday Bundle: shown as a +$20.00 upgrade to the duo, but bought as one complete
     // package that replaces the duo line. `includes` is what one bundle adds to its two
     // printers; those accessories use the normal paper and notebook stock.
-    // It starts with the December duo price. Set `ends_at` (an ISO date with a timezone) to
+    // Its price changes with the duo's, so the upgrade is always +$20.00. Set `ends_at` (an ISO date with a timezone) to
     // retire it, but keep this entry so paid orders and open checkouts still record.
     // Keep in sync with public/assets/js/cart.js.
     holiday: {
       name: 'Sentimo Holiday Bundle',
       slug: 'sentimo-holiday-bundle',
       description: '2 Sentimo printers + starter kits, Classic Pack (3 white rolls), Dreamy Pack (5 assorted rolls), and 2 Memory Books.',
-      unit_price_cents: 7999,
+      unit_price_cents: 6999,
+      next_price_cents: 7999,
       printer_count: 2,
       includes: { paper: { classic: 1, dreamy: 1 }, books: { duo: 1 } },
-      starts_at: '2026-12-01T00:00:00-05:00',
       ends_at: null,
       // Fixed ID, so test and live mode match. HOLIDAY10 is limited to this Stripe product.
       stripe_product_id: 'sentimo_holiday_bundle',
@@ -215,10 +215,9 @@ export function printerPriceCents(product, now = new Date()) {
   return changed && product.next_price_cents ? product.next_price_cents : product.unit_price_cents;
 }
 
-/** Whether a product can be bought at `now`. Products without dates are always on sale. */
+/** Whether a product can be bought at `now`. Products without an `ends_at` are always on sale. */
 export function isProductOnSale(product, now = new Date()) {
-  return (!product.starts_at || now >= new Date(product.starts_at)) &&
-    (!product.ends_at || now < new Date(product.ends_at));
+  return !product.ends_at || now < new Date(product.ends_at);
 }
 
 export default PREORDER_CONFIG;

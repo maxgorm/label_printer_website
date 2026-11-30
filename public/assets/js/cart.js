@@ -11,12 +11,12 @@
   'use strict';
 
   // ===================== CATALOG (display only) =====================
-  // Prices change at midnight US Eastern on Dec 1, when the Holiday Bundle also starts. Set
+  // Prices change at midnight US Eastern on Dec 1, including the Holiday Bundle's. Set
   // HOLIDAY_ENDS_AT when the campaign end is decided (keep all of this in sync with api/_config.js).
   const SALE_ENDS_AT = new Date('2026-12-01T00:00:00-05:00');
   const HOLIDAY_ENDS_AT = null;
   const saleEnded = () => Date.now() >= SALE_ENDS_AT.getTime();
-  const holidayOn = () => saleEnded() && (!HOLIDAY_ENDS_AT || Date.now() < HOLIDAY_ENDS_AT.getTime());
+  const holidayOn = () => !HOLIDAY_ENDS_AT || Date.now() < HOLIDAY_ENDS_AT.getTime();
   const december = saleEnded();
   const holiday = holidayOn();
   const CATALOG = {
@@ -35,7 +35,8 @@
       // `includes` is what each bundle adds. Only in the catalog while it is on sale.
       ...(holiday ? {
         holiday: {
-          name: 'Holiday Bundle', slug: 'sentimo-holiday-bundle', printerCount: 2, priceCents: 7999,
+          name: 'Holiday Bundle', slug: 'sentimo-holiday-bundle', printerCount: 2,
+          priceCents: december ? 7999 : 6999,
           includes: { paper: { classic: 1, dreamy: 1 }, books: { duo: 1 } },
           image: '/assets/opt/bundle/holiday-bundle-160.webp',
         },
