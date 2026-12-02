@@ -29,7 +29,7 @@
     <link rel="preload" href="/assets/fonts/material-icons-round-sentimo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/assets/css/styles.css?v=20261129-holiday" />
     <!-- Tailwind (built by npm run build:css) -->
-    <link rel="stylesheet" href="/assets/css/tailwind-main.css?v=20261129-holiday" />
+    <link rel="stylesheet" href="/assets/css/tailwind-main.css?v=20261201-promo" />
     <link rel="canonical" href="https://www.sentimonotes.com/memory-book" />
 
     <script type="application/ld+json">
@@ -57,6 +57,16 @@
     <script defer src="/assets/js/tracking.js?v=20261108-meta2"></script>
 </head>
 <body class="bg-background-light dark:bg-background-dark text-text-main-light dark:text-text-main-dark transition-colors duration-300 font-sans antialiased">
+
+    <!-- ===================== ANNOUNCEMENT BANNER ===================== -->
+    <div id="announcement-banner" class="fixed top-0 z-[60] w-full bg-primary text-white">
+        <div class="relative mx-auto max-w-7xl px-4 py-2 text-center text-xs font-medium leading-snug sm:px-6 sm:py-2.5 sm:text-sm">
+            <p class="mx-auto px-10 sm:px-12">Use code <a href="/?bundle=holiday&amp;promo=HOLIDAY10#reserve" class="font-bold tracking-wide underline underline-offset-2 hover:text-white/90" data-track="click_promo_banner" data-track-location="announcement_banner">HOLIDAY10</a> for an extra 10% off the Holiday Bundle</p>
+            <button type="button" data-close-banner class="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-white/80 transition-colors hover:text-white sm:right-4" aria-label="Close banner">
+                <span class="material-icons-round text-lg leading-none" aria-hidden="true">close</span>
+            </button>
+        </div>
+    </div>
 
     <!-- ===================== NAVIGATION ===================== -->
     <nav id="navbar" class="fixed w-full z-50 bg-background-light/90 dark:bg-background-dark/90 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 transition-all duration-300" style="top:0">
@@ -115,9 +125,19 @@
         var banner = document.getElementById('announcement-banner');
         var navbar = document.getElementById('navbar');
 
+        // The banner is fixed above the nav, so push the nav and the page down by its height.
         function syncNavbarOffset() {
-            if (!navbar) return;
-            navbar.style.top = banner ? banner.offsetHeight + 'px' : '0';
+            var offset = banner && banner.isConnected ? banner.offsetHeight + 'px' : '0';
+            if (navbar) navbar.style.top = offset;
+            document.body.style.paddingTop = offset;
+        }
+
+        var closeButton = banner && banner.querySelector('[data-close-banner]');
+        if (closeButton) {
+            closeButton.addEventListener('click', function() {
+                banner.remove();
+                syncNavbarOffset();
+            });
         }
 
         syncNavbarOffset();
