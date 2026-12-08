@@ -23,12 +23,13 @@
 
 
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="/assets/css/styles.css?v=20261102-icons" />
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261208-a11y" />
     <!-- Tailwind (built by npm run build:css) -->
-    <link rel="stylesheet" href="/assets/css/tailwind-alt.css?v=20261115-404" />
-    <script defer src="/assets/js/tracking.js?v=20261207-consent"></script>
+    <link rel="stylesheet" href="/assets/css/tailwind-alt.css?v=20261208-a11y" />
+    <script defer src="/assets/js/tracking.js?v=20261208-a11y"></script>
 </head>
 <body class="bg-background-light dark:bg-background-dark text-text-main-light dark:text-text-main-dark transition-colors duration-300 font-sans antialiased flex min-h-screen flex-col">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <!-- ===================== NAVIGATION ===================== -->
     <nav id="navbar" class="fixed w-full z-50 bg-background-light/90 dark:bg-background-dark/90 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 transition-all duration-300">
@@ -37,13 +38,13 @@
                 <img src="/assets/opt/sizes/sentimo-logo-364x84.webp" alt="Sentimo Logo" width="364" height="84" class="h-8 md:h-10 w-auto" />
             </a>
             <div class="flex items-center space-x-4">
-                <a class="nav-link hover:text-primary transition-colors text-sm font-medium text-text-muted-light dark:text-text-muted-dark" href="/">Back to Home</a>
+                <a class="nav-link hover:text-primary-ink transition-colors text-sm font-medium text-text-muted-light dark:text-text-muted-dark" href="/">Back to Home</a>
             </div>
         </div>
     </nav>
 
     <!-- ===================== 404 CONTENT ===================== -->
-    <main class="relative isolate flex flex-grow items-center overflow-hidden pt-20">
+    <main id="main-content" tabindex="-1" class="relative isolate flex flex-grow items-center overflow-hidden pt-20">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
             <div class="absolute -left-24 top-1/4 h-80 w-80 rounded-full bg-accent-pink blur-3xl opacity-80 dark:bg-primary/10"></div>
             <div class="absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-accent-pink blur-3xl opacity-60 dark:bg-primary/10"></div>
@@ -61,13 +62,13 @@
                 </p>
 
                 <div class="mt-10 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-center lg:justify-start">
-                    <a href="/" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-8 py-4 text-lg font-medium text-white shadow-lg shadow-primary/30 transition-all hover:bg-primary-hover hover:shadow-primary/50">
+                    <a href="/" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-8 py-4 text-lg font-medium text-on-primary shadow-lg shadow-primary/30 transition-all hover:bg-primary-hover hover:shadow-primary/50">
                         Go back home
-                        <span class="material-icons-round text-xl">home</span>
+                        <span class="material-icons-round text-xl" aria-hidden="true">home</span>
                     </a>
                     <a href="/download" class="inline-flex items-center justify-center gap-2 rounded-full border-2 border-gray-200 bg-surface-light/60 px-8 py-4 text-lg font-medium text-text-main-light transition-all hover:border-primary dark:border-gray-700 dark:bg-transparent dark:text-text-main-dark">
                         Download app
-                        <span class="material-icons-round text-xl">download</span>
+                        <span class="material-icons-round text-xl" aria-hidden="true">download</span>
                     </a>
                 </div>
             </div>
@@ -97,14 +98,15 @@
                     Sentimo&trade; is a trademark of Sentimo L.L.C.
                 </p>
                 <div class="flex items-center space-x-6">
-                    <a class="text-sm font-medium text-text-muted-light transition-colors hover:text-primary dark:text-text-muted-dark" href="/privacy.html">Privacy</a>
-                    <a class="text-sm font-medium text-text-muted-light transition-colors hover:text-primary dark:text-text-muted-dark" href="/terms.html">Terms</a>
-                    <a class="text-sm font-medium text-text-muted-light transition-colors hover:text-primary dark:text-text-muted-dark" href="mailto:support@sentimonotes.com">Contact</a>
+                    <a class="text-sm font-medium text-text-muted-light transition-colors hover:text-primary-ink dark:text-text-muted-dark" href="/privacy.html">Privacy</a>
+                    <a class="text-sm font-medium text-text-muted-light transition-colors hover:text-primary-ink dark:text-text-muted-dark" href="/accessibility">Accessibility</a>
+                    <a class="text-sm font-medium text-text-muted-light transition-colors hover:text-primary-ink dark:text-text-muted-dark" href="/terms.html">Terms</a>
+                    <a class="text-sm font-medium text-text-muted-light transition-colors hover:text-primary-ink dark:text-text-muted-dark" href="mailto:support@sentimonotes.com">Contact</a>
                 </div>
             </div>
         </div>
     </footer>
 
-    <script src="/assets/js/main.js?v=20261103-scroll"></script>
+    <script src="/assets/js/main.js?v=20261208-a11y"></script>
 </body>
 </html>

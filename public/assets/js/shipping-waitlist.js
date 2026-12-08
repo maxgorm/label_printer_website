@@ -28,7 +28,7 @@
     dialog.setAttribute('aria-labelledby', 'ship-waitlist-title');
     dialog.setAttribute('aria-describedby', 'ship-waitlist-desc');
     dialog.innerHTML = `
-      <button type="button" data-waitlist-close class="absolute right-3 top-3 px-2 text-2xl leading-none text-text-muted-light hover:text-primary dark:text-text-muted-dark" aria-label="Close">&times;</button>
+      <button type="button" data-waitlist-close class="absolute right-3 top-3 px-2 text-2xl leading-none text-text-muted-light hover:text-primary-ink dark:text-text-muted-dark" aria-label="Close">&times;</button>
       <h3 id="ship-waitlist-title" class="pr-6 text-xl font-bold leading-tight">Not in these countries?</h3>
       <p id="ship-waitlist-desc" class="mt-2 text-sm text-text-muted-light dark:text-text-muted-dark">We currently ship to the US, Canada, the UK, and Mexico. Join our mailing list and we’ll email you when shipping to your country is available.</p>
       <form class="mt-4 space-y-3">
@@ -43,12 +43,12 @@
           <input id="ship-waitlist-email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com" class="w-full rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-surface-light dark:bg-surface-dark px-3 py-2.5 text-base focus:border-primary focus:ring-primary" />
         </div>
         <p data-waitlist-error class="hidden text-sm text-red-500" role="alert"></p>
-        <button type="submit" class="inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 font-bold text-white transition-colors hover:bg-primary-hover disabled:opacity-50">Join our mailing list</button>
-        <p class="text-center text-xs text-text-muted-light dark:text-text-muted-dark">You may also get occasional Sentimo updates. Unsubscribe anytime. See our <a href="/privacy.html" class="text-primary hover:underline">Privacy Policy</a>.</p>
+        <button type="submit" class="inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 font-bold text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-50">Join our mailing list</button>
+        <p class="text-center text-xs text-text-muted-light dark:text-text-muted-dark">You may also get occasional Sentimo updates. Unsubscribe anytime. See our <a href="/privacy.html" class="text-primary-ink hover:underline">Privacy Policy</a>.</p>
       </form>
       <div data-waitlist-done class="hidden">
         <p data-waitlist-done-text class="mt-2 text-sm" role="status"></p>
-        <button type="button" data-waitlist-close class="mt-4 inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 font-bold text-white transition-colors hover:bg-primary-hover">Done</button>
+        <button type="button" data-waitlist-close class="mt-4 inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 font-bold text-on-primary transition-colors hover:bg-primary-hover">Done</button>
       </div>`;
 
     const names = typeof Intl !== 'undefined' && Intl.DisplayNames ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;

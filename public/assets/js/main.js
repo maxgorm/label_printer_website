@@ -17,23 +17,35 @@
 
     // ===================== MOBILE MENU =====================
     function initMobileMenu() {
-        mobileMenuBtn?.addEventListener("click", () => {
-            const isOpen = !mobileMenu.classList.contains("hidden");
-            if (isOpen) {
-                mobileMenu.classList.add("hidden");
-                mobileMenuBtn.querySelector(".material-icons-round").textContent = "menu";
-            } else {
-                mobileMenu.classList.remove("hidden");
-                mobileMenuBtn.querySelector(".material-icons-round").textContent = "close";
-            }
+        if (!mobileMenuBtn || !mobileMenu) return;
+
+        // Tell screen readers which element the button controls and whether it is open.
+        function setMenuOpen(open) {
+            mobileMenu.classList.toggle("hidden", !open);
+            mobileMenuBtn.setAttribute("aria-expanded", String(open));
+            mobileMenuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+            const icon = mobileMenuBtn.querySelector(".material-icons-round");
+            if (icon) icon.textContent = open ? "close" : "menu";
+        }
+
+        mobileMenuBtn.setAttribute("aria-controls", "mobile-menu");
+        mobileMenuBtn.setAttribute("aria-expanded", String(!mobileMenu.classList.contains("hidden")));
+
+        mobileMenuBtn.addEventListener("click", () => {
+            setMenuOpen(mobileMenu.classList.contains("hidden"));
         });
 
         // Close mobile menu when a link is clicked
-        mobileMenu?.querySelectorAll("a").forEach((link) => {
-            link.addEventListener("click", () => {
-                mobileMenu.classList.add("hidden");
-                mobileMenuBtn.querySelector(".material-icons-round").textContent = "menu";
-            });
+        mobileMenu.querySelectorAll("a").forEach((link) => {
+            link.addEventListener("click", () => setMenuOpen(false));
+        });
+
+        // Escape closes the menu and returns focus to its button.
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !mobileMenu.classList.contains("hidden")) {
+                setMenuOpen(false);
+                mobileMenuBtn.focus();
+            }
         });
     }
 
@@ -191,6 +203,8 @@
             anchor.addEventListener("click", function (e) {
                 const href = this.getAttribute("href");
                 if (!href || href === "#") return;
+                // Let the skip link jump normally, so keyboard focus moves into <main>.
+                if (this.classList.contains("skip-link")) return;
 
                 const target = document.querySelector(href);
                 if (target) {
@@ -237,39 +251,42 @@
         const faqItems = document.querySelectorAll(".faq-item");
         if (!faqItems.length) return;
 
-        faqItems.forEach((item) => {
+        // Open or close one item. Closed answers are also hidden with `visibility`
+        // (see .faq-content in styles.css), so their links can't be tabbed to or
+        // read while collapsed, and aria-expanded tells screen readers the state.
+        function setOpen(item, open) {
+            const trigger = item.querySelector(".faq-trigger");
+            const content = item.querySelector(".faq-content");
+            if (!trigger || !content) return;
+            item.classList.toggle("open", open);
+            trigger.setAttribute("aria-expanded", String(open));
+            content.style.maxHeight = open ? content.scrollHeight + "px" : "0";
+        }
+
+        faqItems.forEach((item, index) => {
             const trigger = item.querySelector(".faq-trigger");
             const content = item.querySelector(".faq-content");
 
             if (!trigger || !content) return;
 
+            if (!content.id) content.id = `faq-panel-${index + 1}`;
+            trigger.setAttribute("type", "button");
+            trigger.setAttribute("aria-controls", content.id);
+
             // Ensure starts closed
-            content.style.maxHeight = "0";
-            item.classList.remove("open");
+            setOpen(item, false);
 
             trigger.addEventListener("click", (e) => {
                 e.preventDefault();
                 const isOpen = item.classList.contains("open");
 
-                // Close all items
+                // Close all other items
                 faqItems.forEach((otherItem) => {
-                    if (otherItem !== item) {
-                        otherItem.classList.remove("open");
-                        const otherContent = otherItem.querySelector(".faq-content");
-                        if (otherContent) {
-                            otherContent.style.maxHeight = "0";
-                        }
-                    }
+                    if (otherItem !== item) setOpen(otherItem, false);
                 });
 
                 // Toggle current
-                if (isOpen) {
-                    item.classList.remove("open");
-                    content.style.maxHeight = "0";
-                } else {
-                    item.classList.add("open");
-                    content.style.maxHeight = content.scrollHeight + "px";
-                }
+                setOpen(item, !isOpen);
             });
         });
     }

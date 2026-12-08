@@ -84,14 +84,19 @@ body {
 }
 
 /* --- FAQ Accordion Smooth Animation --- */
+/* Closed answers are also `visibility: hidden`, so their links can't be focused or read.
+   Visibility switches off only after the closing animation ends. */
 .faq-content {
     max-height: 0;
     overflow: hidden;
-    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    visibility: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.4s;
 }
 
 .faq-item.open .faq-content {
     max-height: 1000px;
+    visibility: visible;
+    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s;
 }
 
 .faq-item.open .faq-icon {
@@ -112,7 +117,7 @@ body {
 }
 
 .faq-trigger:hover {
-    color: #F53F7B;
+    color: #D42A62;
 }
 
 /* --- Scroll Reveal Animation --- */
@@ -345,7 +350,7 @@ summary:focus-visible {
 
 /* --- Active nav link --- */
 .nav-link.active {
-    color: #F53F7B;
+    color: #D42A62;
 }
 
 /* --- Counter number display --- */
@@ -676,4 +681,28 @@ html.cart-open {
     section {
         page-break-inside: avoid;
     }
+}
+
+/* --- Skip link: hidden until a keyboard user tabs to it --- */
+.skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100px;
+    z-index: 2147483647;
+    padding: 0.75rem 1.25rem;
+    border-radius: 9999px;
+    background: #F53F7B;
+    color: #111827;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.skip-link:focus {
+    top: 1rem;
+}
+
+/* The skip link moves focus to <main>; it needs no focus ring of its own. */
+main:focus {
+    outline: none;
 }

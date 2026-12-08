@@ -335,7 +335,7 @@
       document.getElementById('promo-expiry').textContent = promo.expires_label;
     } else {
       // Should not happen; the API always returns the code for a saved review.
-      codeEl.parentElement.parentElement.innerHTML = '<p class="text-text-muted-light">Your review was received. Email <a class="text-primary hover:underline" href="mailto:support@sentimonotes.com">support@sentimonotes.com</a> for your thank-you code.</p>';
+      codeEl.parentElement.parentElement.innerHTML = '<p class="text-text-muted-light">Your review was received. Email <a class="text-primary-ink hover:underline" href="mailto:support@sentimonotes.com">support@sentimonotes.com</a> for your thank-you code.</p>';
     }
     view.classList.remove('hidden');
     window.scrollTo(0, 0);
