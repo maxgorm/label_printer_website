@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XF7KSGXZVW"></script>
+    <!-- Google Analytics: queued only. tracking.js loads gtag.js after consent. -->
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
@@ -32,7 +31,7 @@
     <!-- Tailwind (built by npm run build:css) -->
     <link rel="stylesheet" href="/assets/css/tailwind-main.css?v=20261102" />
     <link rel="canonical" href="https://www.sentimonotes.com/privacy.html" />
-    <script defer src="/assets/js/tracking.js?v=20261108-meta2"></script>
+    <script defer src="/assets/js/tracking.js?v=20261207-consent"></script>
 </head>
 <body class="bg-background-light dark:bg-background-dark text-text-main-light dark:text-text-main-dark transition-colors duration-300 font-sans antialiased">
 
@@ -80,96 +79,144 @@
                 <header class="mb-8">
                     <h1 class="text-3xl md:text-4xl font-bold">Privacy Policy</h1>
                     <p class="mt-2 text-sm text-text-muted-light dark:text-text-muted-dark">
-                        Effective date: November 29, 2026
+                        Effective date: December 7, 2026
                     </p>
                 </header>
 
                 <article class="prose prose-gray dark:prose-invert max-w-none prose-headings:scroll-mt-24 prose-a:text-primary hover:prose-a:text-primary-hover">
                     <p>
-                        This Privacy Policy explains how <strong>Sentimo Inc.</strong> ("<strong>Sentimo</strong>", "<strong>we</strong>", "<strong>us</strong>") collects, uses, discloses, and protects information
-                        when you use Sentimo’s websites, mobile applications, and related services (collectively, the "<strong>Service</strong>").
+                        This Privacy Policy explains how <strong>Sentimo L.L.C.</strong> ("<strong>Sentimo</strong>", "<strong>we</strong>", "<strong>us</strong>") collects, uses, discloses, and protects information
+                        when you use Sentimo’s websites, mobile applications, online store, and related services (collectively, the "<strong>Service</strong>").
                     </p>
 
                     <p>
                         Sentimo helps paired users send notes (text, drawings, photos) that can be delivered to a partner and printed via a compatible Bluetooth label printer.
-                        This means some information is necessary to connect partners, deliver notes, and support printing.
+                        This means some information is necessary to connect partners, deliver notes, and support printing. We also sell printers, paper, and accessories on our website.
                     </p>
 
-                    <h2>1. Information We Collect</h2>
+                    <h2 id="who-we-are">1. Who We Are</h2>
+                    <p>
+                        Sentimo L.L.C. is the business responsible for your personal information (the "controller" under UK and EU data protection law). You can reach us at:
+                    </p>
+                    <p>
+                        Sentimo L.L.C.<br />
+                        P.O. Box 250572<br />
+                        West Bloomfield, MI 48325<br />
+                        United States<br />
+                        Email: <a href="mailto:support@sentimonotes.com">support@sentimonotes.com</a>
+                    </p>
 
-                    <h3>1.1 Information you provide</h3>
+                    <h2 id="information-we-collect">2. Information We Collect</h2>
+
+                    <h3>2.1 Information you provide</h3>
                     <ul>
                         <li><strong>Account information:</strong> such as email address, display name, and authentication-related details.</li>
                         <li><strong>Profile details:</strong> such as a profile photo (optional) and partner nickname (optional).</li>
                         <li><strong>User Content:</strong> the notes you create and send (for example, text, drawings, and photos), along with basic metadata (timestamps, delivery/print status). We collect and store a bitmap representation of each message sent. Although we do not store the original image files from notes, these bitmaps can be reconstructed into images that reveal the content of the notes, including text, drawings, or photos.</li>
+                        <li><strong>Orders and purchases:</strong> when you buy from our website, we collect your name, email address, shipping address, phone number (required for international orders and optional otherwise), the products, colors, and quantities you order, prices, discounts and promotion codes used, taxes and shipping charged, and your order history, delivery, and refund status. Payment card details are entered directly with our payment processor, Stripe; we do not receive or store your full card number.</li>
+                        <li><strong>Reviews:</strong> when you leave a review, we collect your star rating, review title and text, the name you want shown, your email address, your order number (optional), and any photos you upload. We use your email address to check whether it matches a paid order so we can mark the review as a verified purchase, and to send you your thank-you code. Your email address and order number are never shown publicly.</li>
+                        <li><strong>Giveaways:</strong> if you enter a giveaway, we collect your social media username, the content of your entry (such as comments, tags, and Story shares or screenshots you send us), and any messages you send us. If you are selected as a winner, we also collect the information needed to verify your eligibility and deliver your prize, such as your name, shipping address, phone number, and email address.</li>
                         <li><strong>Mailing list:</strong> your email address and, if you ask us to tell you when we ship to your country, that country. We use them to send you shipping availability news and Sentimo updates, and our email provider, Resend, stores them. You can unsubscribe at any time.</li>
-                        <li><strong>Support communications:</strong> information you share when you contact us (for example, for troubleshooting or feedback).</li>
+                        <li><strong>Support communications:</strong> information you share when you contact us (for example, for troubleshooting, damaged-item claims, or feedback).</li>
                     </ul>
 
-                    <h3>1.2 Information collected automatically</h3>
+                    <h3>2.2 Information collected automatically</h3>
                     <ul>
                         <li><strong>Device and app information:</strong> such as device model, operating system version, app version, language/locale, and crash or diagnostic logs.</li>
                         <li><strong>Identifiers:</strong> such as mobile push notification tokens (for example, FCM tokens) and internal identifiers needed to keep your account signed in.</li>
                         <li><strong>Usage information:</strong> basic interaction data (for example, which screens are used, feature usage, and performance metrics) to improve reliability and user experience.</li>
+                        <li><strong>Website information:</strong> when you visit our website, your browser sends standard web information such as IP address, browser type, device type, and referring page, which our hosting provider records in server logs.</li>
+                        <li><strong>Approximate location (country only):</strong> our hosting provider, Vercel, determines your country from your IP address. We use it to preselect your shipping destination and to decide whether to ask for your consent before analytics and advertising measurement start. We do not request or collect your precise location on our website.</li>
                     </ul>
 
-                    <h3>1.3 Printer and Bluetooth-related information</h3>
+                    <h3>2.3 Printer and Bluetooth-related information</h3>
                     <p>
                         If you use printing features, the Service may process information required to connect to and interact with a Bluetooth printer.
                         This can include printer identifiers (such as device name and Bluetooth address), connection status, and printer telemetry exposed by the device
                         (for example, battery level).
                     </p>
 
-                    <h3>1.4 Website information</h3>
-                    <p>
-                        When you visit our website, your browser may send standard web information such as IP address, browser type, and referring page.
-                        The website may load resources from third parties (such as Google Fonts and content delivery networks), which may receive your IP address
-                        as part of providing those resources.
-                    </p>
+                    <h3 id="cookies">2.4 Cookies and browser storage on our website</h3>
+                    <p>Our website stores small pieces of information in your browser:</p>
+                    <ul>
+                        <li><strong>Your consent choice:</strong> whether you accepted or declined analytics and advertising measurement, so we do not ask again on every page.</li>
+                        <li><strong>Your cart:</strong> the items in your cart, until you complete your order or clear your browser storage.</li>
+                        <li><strong>Campaign tags:</strong> only if analytics and advertising measurement is on for you, the campaign tags in the link you arrived from (such as UTM parameters or a creator referral code), the Meta click identifier, and the page you landed on. We remove them if you turn measurement off.</li>
+                        <li><strong>Order flags:</strong> a record that your purchase was already reported, so refreshing the order confirmation page does not count it twice.</li>
+                        <li><strong>Google Analytics and Meta cookies:</strong> only if analytics and advertising measurement is on for you (see Sections 7 and 8).</li>
+                    </ul>
 
-                    <h2>2. How We Use Information</h2>
+                    <h2 id="how-we-use">3. How We Use Information</h2>
                     <p>We use information to:</p>
                     <ul>
                         <li>Provide, maintain, and improve the Service (including sending, receiving, and printing notes).</li>
                         <li>Create and manage accounts, authenticate users, and enable partner pairing.</li>
                         <li>Store, transmit, and display your notes and history at your direction.</li>
+                        <li>Process and ship your orders, collect payment and tax, send order confirmations, shipping and delay updates, handle cancellations, refunds, replacements, and warranty claims, and keep business and tax records.</li>
+                        <li>Publish reviews you submit, mark verified purchases, and send you review thank-you codes.</li>
+                        <li>Run giveaways, verify entries and eligibility, contact winners, and deliver prizes.</li>
+                        <li>Send mailing list emails you signed up for.</li>
                         <li>Screen notes sent to another person for potentially objectionable content before delivery, and review reports of abusive content or users.</li>
                         <li>Send service-related messages (such as notifications that a new note is waiting, security alerts, or important updates).</li>
-                        <li>Debug issues, prevent abuse, and protect the safety and integrity of the Service, including by using device, printer connection, and diagnostic information where available to detect and address attempts to use hardware not authorized for the app.</li>
-                        <li>Comply with legal obligations and enforce our terms and policies.</li>
+                        <li>Understand how our website is used and measure how our ads perform, if you allow it (see Sections 7 and 8).</li>
+                        <li>Debug issues, prevent fraud and abuse, and protect the safety and integrity of the Service, including by using device, printer connection, and diagnostic information where available to detect and address attempts to use hardware not authorized for the app.</li>
+                        <li>Comply with legal obligations, resolve disputes, and enforce our terms and policies.</li>
                     </ul>
 
-                    <h2>3. How We Share Information</h2>
+                    <h2 id="legal-bases">4. Legal Bases for Processing (UK, EEA, and Switzerland)</h2>
+                    <p>If you are in the United Kingdom, the European Economic Area, or Switzerland, we rely on the following legal bases:</p>
+                    <ul>
+                        <li><strong>Performance of a contract:</strong> providing your account, pairing, note delivery, and printing; processing, shipping, and supporting your orders, including refunds, replacements, and warranty claims; administering a giveaway you entered under its official rules; and sending service and order messages.</li>
+                        <li><strong>Consent:</strong> Google Analytics, Meta advertising measurement, and campaign tags stored in your browser; mailing list emails; and publishing your review, name, and photos. You can withdraw consent at any time (see Section 11). Withdrawing does not affect processing that took place before.</li>
+                        <li><strong>Legitimate interests:</strong> screening notes and reviewing reports to keep users safe; preventing fraud, abuse, and use of unauthorized hardware; securing and debugging the Service; using your approximate country to show the right shipping options and consent choices; verifying reviews as purchases; responding to support requests; and establishing or defending legal claims. We balance these interests against your rights, and you can object to this processing (see Section 11).</li>
+                        <li><strong>Legal obligation:</strong> keeping tax and accounting records, and responding to lawful requests from authorities.</li>
+                    </ul>
+
+                    <h2 id="how-we-share">5. How We Share Information</h2>
                     <p>We may share information in the following ways:</p>
                     <ul>
                         <li><strong>With your paired partner:</strong> notes you send are delivered to your paired partner and may be stored and displayed in their history.</li>
-                        <li><strong>Service providers:</strong> we use vendors to help operate the Service (for example, cloud hosting, authentication, databases, storage, push notifications, and content moderation).
-                            These providers may process information on our behalf under contractual restrictions.</li>
+                        <li><strong>Publicly, if you leave a review:</strong> your rating, review, display name, and photos may be shown on our website and social media.</li>
+                        <li><strong>Service providers:</strong> we use vendors to help operate the Service, listed in Section 6.
+                            These providers process information on our behalf under contractual restrictions.</li>
+                        <li><strong>Shipping carriers:</strong> we share your name, shipping address, and, for international orders, phone number with the carriers that deliver your order and complete customs forms.</li>
+                        <li><strong>Advertising measurement partner:</strong> Meta, if advertising measurement is on for you (see Section 8).</li>
                         <li><strong>Legal and safety:</strong> we may disclose information if we reasonably believe it is necessary to comply with law, respond to lawful requests,
                             protect rights and safety, investigate fraud or abuse, or enforce our terms.</li>
                         <li><strong>Business transfers:</strong> if we are involved in a merger, acquisition, financing, reorganization, or sale of assets, information may be transferred
                             as part of that transaction, subject to this policy and any required notices.</li>
                     </ul>
 
-                    <h2>4. Third-Party Services (including Firebase and OpenAI)</h2>
+                    <h2 id="service-providers">6. Service Providers</h2>
+                    <p>We use these service providers to operate the Service:</p>
+                    <ul>
+                        <li><strong>Google Firebase</strong> (Google): app authentication, databases, file storage for notes and metadata, and push notifications.</li>
+                        <li><strong>OpenAI</strong>: content moderation. When you send a note to another person, we send its final rendered image and any typed text to OpenAI's moderation service
+                            to check for potentially objectionable content before delivery. Notes printed only to your own printer are not sent to OpenAI
+                            for moderation. We may review reported or flagged notes and related account information to address abuse.</li>
+                        <li><strong>Stripe</strong>: payment processing, sales tax calculation, and checkout. Stripe receives your payment details, name, email, billing and shipping address, and phone number directly when you check out, and uses them under its own <a href="https://stripe.com/privacy" target="_blank" rel="noopener">privacy policy</a>, including for fraud prevention.</li>
+                        <li><strong>Supabase</strong>: our database and file storage for orders, inventory, reviews, and review photos.</li>
+                        <li><strong>Vercel</strong>: website hosting, server functions, server logs, and determining your country from your IP address.</li>
+                        <li><strong>Resend</strong>: sending order, shipping, and mailing list emails, and storing our mailing list.</li>
+                        <li><strong>Google Analytics</strong> (Google): website analytics, if you allow it (see Section 7).</li>
+                        <li><strong>Meta</strong>: advertising measurement, if you allow it (see Section 8).</li>
+                        <li><strong>Google Fonts and Google-hosted images:</strong> the icon font on our website comes from Google Fonts, but we serve it from our own servers, so Google does not receive your IP address when it loads. Some payment-logo images on our policy pages load from Google's servers (googleusercontent.com), which receive your IP address and browser information when they load.</li>
+                    </ul>
                     <p>
-                        The Service may use third-party infrastructure to provide core functionality.
-                        For example, we may use Google Firebase services (such as authentication, databases, file storage, and push notifications).
-                        These services help us securely operate the Service, store note content and metadata, and deliver notifications.
-                    </p>
-
-                    <p>
-                        When you send a note to another person, we send its final rendered image and any typed text to OpenAI's moderation service
-                        to check for potentially objectionable content before delivery. Notes printed only to your own printer are not sent to OpenAI
-                        for moderation. We may review reported or flagged notes and related account information to address abuse.
-                    </p>
-
-                    <p>
-                        Third-party services may process certain information in accordance with their own terms and policies.
+                        Third-party services may also process certain information in accordance with their own terms and policies.
                         We encourage you to review third-party privacy practices when relevant.
                     </p>
 
-                    <h2 id="advertising">4A. Advertising Measurement (Meta)</h2>
+                    <h2 id="analytics">7. Website Analytics (Google Analytics)</h2>
+                    <p>
+                        We use Google Analytics to understand how visitors use our website, such as which pages are viewed, which buttons are clicked, how visitors arrived, and when a checkout or purchase is completed (including order value and products, but not your name, email, or address).
+                        Google Analytics sets cookies and receives your IP address, browser and device information, and approximate location derived from your IP address. Google processes this information under its own terms and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>.
+                    </p>
+                    <p>
+                        Google Analytics only loads if analytics and advertising measurement is on for you. The same choice controls both Google Analytics and Meta advertising measurement (see "Your choices" in Section 8).
+                    </p>
+
+                    <h2 id="advertising">8. Advertising Measurement (Meta)</h2>
                     <p>
                         On our website we use the Meta Pixel and the Meta Conversions API to measure how our Instagram and Facebook ads perform and to show our ads to people more likely to be interested.
                         With your consent (or, where the law allows, unless you opt out), Meta receives limited website activity, such as pages and products viewed and checkout started, along with browser identifiers and the page you came from.
@@ -178,57 +225,173 @@
                         We never send payment card details. Meta uses this information under its own terms and privacy policy.
                         We also keep campaign tags (such as UTM parameters or a creator referral code) and Meta click identifiers with your order for our own reporting.
                     </p>
-                    <p>
-                        <strong>Your choices:</strong> visitors in the European Economic Area, United Kingdom, and Switzerland are asked before any of this starts. Elsewhere it is on by default and you can turn it off at any time.
-                        We honor the Global Privacy Control signal. <button type="button" onclick="window.SentimoTrack &amp;&amp; window.SentimoTrack.openPreferences()" style="color:#F53F7B;text-decoration:underline;background:none;border:0;padding:0;font:inherit;cursor:pointer">Change your advertising measurement choice</button>.
+                    <p id="your-privacy-choices">
+                        <strong>Your choices:</strong> visitors in the European Economic Area, United Kingdom, and Switzerland are asked before Google Analytics or Meta advertising measurement starts. Elsewhere they are on by default and you can turn them off at any time.
+                        We honor the Global Privacy Control signal as a request to turn them off. <button type="button" onclick="window.SentimoTrack &amp;&amp; window.SentimoTrack.openPreferences()" style="color:#F53F7B;text-decoration:underline;background:none;border:0;padding:0;font:inherit;cursor:pointer">Change your analytics and advertising measurement choice</button>.
                         You can also manage ad preferences in your Meta account settings.
                     </p>
 
-                    <h2>5. Data Retention</h2>
+                    <h2 id="retention">9. Data Retention</h2>
+                    <p>We keep information for the periods below, and then delete or anonymize it:</p>
+                    <ul>
+                        <li><strong>Account, profile, and notes (including message bitmaps that can be reconstructed into images):</strong> while your account is active. Notes you delete are removed from your history when you delete them. When you delete your account, we delete this information within 30 days, and it is removed from backups within a further 90 days.</li>
+                        <li><strong>Moderation reports and safety records:</strong> up to 2 years after the report is resolved, or longer if needed for an ongoing legal matter.</li>
+                        <li><strong>Orders and purchase records:</strong> 7 years after the order, to meet tax and accounting obligations and handle warranty claims and disputes.</li>
+                        <li><strong>Reviews:</strong> published reviews, with the name and photos shown, for as long as we display them or until you ask us to remove them. Reviews we do not publish, and their photos, are deleted within 12 months of submission.</li>
+                        <li><strong>Giveaway entries:</strong> entry information is deleted within 6 months after the giveaway ends. Winner records are kept for 3 years for prize and tax records.</li>
+                        <li><strong>Mailing list:</strong> until you unsubscribe. After that, we keep only your email address on a suppression list so we do not email you again.</li>
+                        <li><strong>Support communications:</strong> up to 3 years after our last contact with you.</li>
+                        <li><strong>Website server logs:</strong> up to 30 days.</li>
+                        <li><strong>Google Analytics data:</strong> up to 14 months, after which Google deletes it automatically.</li>
+                        <li><strong>Browser storage on our website:</strong> until you clear it. Campaign tags are removed if you turn off analytics and advertising measurement.</li>
+                    </ul>
                     <p>
-                        We keep information, including message bitmaps that can be reconstructed into images, for as long as needed to provide the Service and for legitimate business purposes, such as maintaining message history,
-                        complying with legal obligations, resolving disputes, and enforcing our agreements.
-                    </p>
-                    <p>
-                        You can initiate account deletion in the app under Settings &gt; Delete Account. You can also delete certain notes through the Service.
-                        Deletion may take time to propagate through backups and logs.
+                        You can initiate account deletion in the app under Settings &gt; Delete Account. We may keep information longer where the law requires it or to establish or defend legal claims.
                     </p>
 
-                    <h2>6. Security</h2>
+                    <h2 id="security">10. Security</h2>
                     <p>
                         We use reasonable administrative, technical, and physical safeguards designed to protect information.
                         However, no method of transmission or storage is 100% secure.
                     </p>
 
-                    <h2>7. Your Choices and Rights</h2>
+                    <h2 id="your-rights">11. Your Choices and Rights</h2>
                     <ul>
                         <li><strong>Notifications:</strong> you can control push notifications through your device settings.</li>
                         <li><strong>Permissions:</strong> you can grant or revoke permissions (such as Bluetooth) through your device settings; some features may not work without them.</li>
-                        <li><strong>Access and deletion:</strong> you can initiate account deletion in the app under Settings &gt; Delete Account. You may contact us with questions about your information.</li>
+                        <li><strong>Account deletion:</strong> you can initiate account deletion in the app under Settings &gt; Delete Account, or email us to request it.</li>
+                        <li><strong>Marketing emails:</strong> use the unsubscribe link in any mailing list email, or email us.</li>
+                        <li><strong>Analytics and advertising measurement:</strong> <button type="button" onclick="window.SentimoTrack &amp;&amp; window.SentimoTrack.openPreferences()" style="color:#F53F7B;text-decoration:underline;background:none;border:0;padding:0;font:inherit;cursor:pointer">change your choice</button> at any time, or turn on Global Privacy Control in your browser.</li>
                         <li><strong>Partner pairing:</strong> unpairing will prevent future sharing with that partner, but does not automatically delete prior history stored in either account unless deleted separately.</li>
                     </ul>
 
-                    <h2>8. Children’s Privacy</h2>
+                    <h3 id="uk-eea-rights">11.1 UK, EEA, and Swiss residents</h3>
+                    <p>Subject to certain legal limits, you have the right to:</p>
+                    <ul>
+                        <li><strong>Access</strong> the personal information we hold about you and get a copy of it.</li>
+                        <li><strong>Correct</strong> information that is inaccurate or incomplete.</li>
+                        <li><strong>Delete</strong> your information.</li>
+                        <li><strong>Restrict</strong> how we use your information, for example while we check a correction you asked for.</li>
+                        <li><strong>Data portability:</strong> receive information you gave us in a structured, commonly used, machine-readable format, or ask us to send it to another organization.</li>
+                        <li><strong>Object</strong> to processing based on our legitimate interests. You can object to direct marketing at any time, and we will stop.</li>
+                        <li><strong>Withdraw consent</strong> at any time, where we rely on consent.</li>
+                    </ul>
+                    <p>
+                        To exercise these rights, email <a href="mailto:support@sentimonotes.com">support@sentimonotes.com</a>. We will respond within one month, and may need to confirm your identity first.
+                        You also have the right to complain to a data protection authority. In the UK, that is the Information Commissioner’s Office (ICO), <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">ico.org.uk</a>, 0303 123 1113.
+                        In the EEA, you can contact the authority in the country where you live or work, and in Switzerland, the Federal Data Protection and Information Commissioner (FDPIC).
+                    </p>
+
+                    <h3 id="us-state-privacy">11.2 US state privacy rights</h3>
+                    <p>
+                        Depending on where you live, including California, Colorado, Connecticut, Virginia, and other states with consumer privacy laws, you may have the right to:
+                    </p>
+                    <ul>
+                        <li><strong>Know and access</strong> the personal information we collect about you, including the categories, sources, purposes, and the categories of third parties we disclose it to, and get a copy of it.</li>
+                        <li><strong>Correct</strong> inaccurate personal information.</li>
+                        <li><strong>Delete</strong> personal information we collected from you.</li>
+                        <li><strong>Opt out of the "sale" or "sharing" of personal information and of "targeted advertising".</strong> We do not sell personal information for money. However, our use of the Meta Pixel and Meta Conversions API (Section 8) may be considered "sharing" for cross-context behavioral advertising, a "sale", or "targeted advertising" under some state laws. You can opt out with the <a href="#your-privacy-choices">analytics and advertising measurement choice</a> above, or by turning on Global Privacy Control, which we honor as an opt-out for that browser.</li>
+                        <li><strong>Appeal</strong> our decision on your request.</li>
+                        <li><strong>Not be discriminated against</strong> for exercising these rights.</li>
+                    </ul>
+                    <p>
+                        In the past 12 months we have collected the following categories of personal information, from you, your devices, and our service providers, for the purposes described in Section 3:
+                    </p>
+                    <div class="overflow-x-auto">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Examples</th>
+                                    <th>Disclosed for business purposes to</th>
+                                    <th>"Sold" or "shared" with</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Identifiers</td>
+                                    <td>Name, email address, phone number, shipping address, account and device IDs, IP address, cookie IDs, social media username</td>
+                                    <td>Service providers, shipping carriers, your paired partner (display name)</td>
+                                    <td>Meta (hashed email, phone, and name; IP address; cookie IDs), if measurement is on</td>
+                                </tr>
+                                <tr>
+                                    <td>Customer records</td>
+                                    <td>Name, address, phone number; payment card details held by Stripe</td>
+                                    <td>Service providers, shipping carriers</td>
+                                    <td>Meta (hashed name, phone, and partial address), if measurement is on</td>
+                                </tr>
+                                <tr>
+                                    <td>Commercial information</td>
+                                    <td>Products purchased, order history, promotion codes</td>
+                                    <td>Service providers</td>
+                                    <td>Meta (order value and products), if measurement is on</td>
+                                </tr>
+                                <tr>
+                                    <td>Internet or other electronic activity</td>
+                                    <td>Pages viewed, clicks, referring page, campaign tags, app usage and diagnostics</td>
+                                    <td>Service providers, including Google Analytics</td>
+                                    <td>Meta, if measurement is on</td>
+                                </tr>
+                                <tr>
+                                    <td>Approximate geolocation</td>
+                                    <td>Country from IP address; shipping city, region, and postal code</td>
+                                    <td>Service providers</td>
+                                    <td>Meta (hashed city, region, postal code, and country), if measurement is on</td>
+                                </tr>
+                                <tr>
+                                    <td>Audio, electronic, or visual information</td>
+                                    <td>Photos and drawings in notes, profile photos, review photos</td>
+                                    <td>Service providers, including OpenAI for moderation; your paired partner; the public, for published review photos</td>
+                                    <td>Not sold or shared</td>
+                                </tr>
+                                <tr>
+                                    <td>Sensitive personal information</td>
+                                    <td>Account login credentials; the contents of notes you send</td>
+                                    <td>Service providers, including OpenAI for moderation; your paired partner</td>
+                                    <td>Not sold or shared</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>
+                        We use sensitive personal information only to provide the Service, keep it safe, and as otherwise permitted by law, and not to infer characteristics about you.
+                        We do not knowingly sell or share the personal information of consumers under 16.
+                    </p>
+                    <p>
+                        <strong>How to make a request:</strong> email <a href="mailto:support@sentimonotes.com">support@sentimonotes.com</a> with the subject "Privacy request", or write to us at the address in Section 1.
+                        We will verify your request by confirming you control the email address on your account or order, and respond within 45 days (or let you know if we need up to 45 more days).
+                        You may use an authorized agent to make a request on your behalf; we may ask the agent for proof of your signed permission and ask you to verify your identity.
+                        If we deny your request, you can appeal by replying to our decision with the subject "Privacy appeal". We will respond to appeals within 45 days (60 days in Colorado), and if you are not satisfied, you may contact your state attorney general.
+                    </p>
+
+                    <h2 id="children">12. Children’s Privacy</h2>
                     <p>
                         The Service is not intended for children under 13, and we do not knowingly collect personal information from children under 13.
                         If you believe a child has provided personal information, contact us so we can take appropriate action.
                     </p>
 
-                    <h2>9. International Users</h2>
+                    <h2 id="international">13. International Users and Data Transfers</h2>
                     <p>
-                        If you use the Service from outside the United States, your information may be processed and stored in the United States or other jurisdictions
-                        where our service providers operate. Those jurisdictions may have different data protection laws.
+                        Sentimo is based in the United States, so if you use the Service from outside the United States, your information is processed and stored in the United States and in other countries
+                        where our service providers operate. Those countries may have different data protection laws than where you live.
+                    </p>
+                    <p>
+                        When personal information from the UK, EEA, or Switzerland is transferred to our service providers in the United States or other countries without an adequacy decision,
+                        we rely on the EU-U.S. Data Privacy Framework, its UK Extension, and the Swiss-U.S. Data Privacy Framework where the provider is certified, and otherwise on the European Commission’s
+                        Standard Contractual Clauses together with the UK International Data Transfer Addendum (and the Swiss amendments) in our agreements with those providers.
+                        You can ask us for more information about these safeguards by emailing <a href="mailto:support@sentimonotes.com">support@sentimonotes.com</a>.
                     </p>
 
-                    <h2>10. Changes to This Policy</h2>
+                    <h2 id="changes">14. Changes to This Policy</h2>
                     <p>
                         We may update this Privacy Policy from time to time. If we make material changes, we will update the effective date above and take reasonable
                         steps to provide notice.
                     </p>
 
-                    <h2>11. Contact Us</h2>
+                    <h2 id="contact">15. Contact Us</h2>
                     <p>
-                        Questions about this Privacy Policy? Contact us at <a href="mailto:support@sentimonotes.com">support@sentimonotes.com</a>.
+                        Questions about this Privacy Policy? Contact us at <a href="mailto:support@sentimonotes.com">support@sentimonotes.com</a>, or by mail at
+                        Sentimo L.L.C., P.O. Box 250572, West Bloomfield, MI 48325, United States.
                     </p>
                 </article>
             </div>
@@ -288,7 +451,7 @@
             <!-- Bottom Bar -->
             <div class="border-t border-gray-200 dark:border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center">
                 <p class="text-xs text-text-muted-light dark:text-text-muted-dark mb-4 md:mb-0">
-                    &copy; 2026 Sentimo Inc. All rights reserved.
+                    &copy; 2026 Sentimo L.L.C. All rights reserved.
                 </p>
                 <div class="flex items-center space-x-6">
                     <img alt="PayPal" loading="lazy" class="h-4 opacity-50 grayscale hover:grayscale-0 transition-all" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAE8RhaaYZatFIi6wHxl-Kb7Z4ogUyuF9i4z-6DbLPTf4SZ41Ps2OrYX2J6mtASFxJxo9-8zGwZGyOs0s5EOI7kbzJG1bRy05ajReKzCkkpn68ZOdDky0G5QunDieDTtGIEcZoRirlTZ7b-rpm1YJi0eTzQNTij45kNAugOdeeO0_CcCvhjmaSgoR-h3XoehoWAUkFlcdknaFDKcPTYh3UCaphogpfLL9qN710NDaISftrW1KcQEgWwVpkxMVxd8y5s1oXpGHzzIvmy" />
