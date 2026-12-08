@@ -1,18 +1,26 @@
 /**
- * Sentimo advertising measurement: consent + Meta Pixel + attribution capture.
+ * Sentimo analytics and advertising measurement: consent + Google Analytics +
+ * Meta Pixel + attribution capture.
  *
- * - Nothing advertising-related loads or is stored until consent is granted.
+ * - Nothing analytics- or advertising-related loads or is stored until consent is granted.
+ *   Pages define only a gtag() stub that queues to window.dataLayer; gtag.js itself is
+ *   loaded here, after consent, so Google receives nothing before then.
  *   Opt-in regions (EEA, UK, CH) and unknown locations see a banner. Elsewhere,
  *   measurement is on unless the visitor opts out (or sends Global Privacy Control).
  *   Visitors can change their choice any time from the Privacy Policy page.
  * - Set META_PIXEL_ID below (same value as the server's META_PIXEL_ID env var).
  *   While it is empty this script does nothing.
- * - Google Analytics (existing gtag snippet) is unchanged and not controlled here.
+ * - A page can load this script with data-no-pixel to use Google Analytics only
+ *   (the consent choice still covers both).
  */
 (function () {
   'use strict';
 
   var META_PIXEL_ID = '1316836297198762';
+  var GA_ID = 'G-XF7KSGXZVW';
+  var script = document.currentScript;
+  var NO_PIXEL = !!(script && script.hasAttribute('data-no-pixel'));
+  if (NO_PIXEL) META_PIXEL_ID = '';
 
   var CONSENT_KEY = 'sentimo_consent';
   var ATTR_KEY = 'sentimo_attr';
@@ -22,6 +30,7 @@
   var consent = 'pending'; // 'pending' | 'granted' | 'denied'
   var queue = [];
   var pixelLoaded = false;
+  var gaLoaded = false;
 
   function store(key, value) {
     try {
@@ -42,6 +51,41 @@
   function cookie(name) {
     var match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
     return match ? decodeURIComponent(match[1]) : '';
+  }
+
+  // ---------- Google Analytics ----------
+  function gtag() {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(arguments);
+  }
+  function loadAnalytics() {
+    if (!GA_ID) return;
+    window['ga-disable-' + GA_ID] = false;
+    if (gaLoaded) {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+      return;
+    }
+    gaLoaded = true;
+    // The page's stub has already queued gtag('js') and gtag('config'); gtag.js
+    // processes that queue (and any events queued since) once it loads.
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+  }
+  function stopAnalytics() {
+    if (!GA_ID) return;
+    window['ga-disable-' + GA_ID] = true;
+    if (gaLoaded) gtag('consent', 'update', { analytics_storage: 'denied' });
+    // Clear Google Analytics' first-party cookies on this domain and its parent.
+    var host = window.location.hostname.replace(/^www\./, '');
+    document.cookie.split('; ').forEach(function (pair) {
+      var name = pair.split('=')[0];
+      if (name === '_ga' || name.indexOf('_ga_') === 0) {
+        document.cookie = name + '=; Max-Age=0; path=/';
+        document.cookie = name + '=; Max-Age=0; path=/; domain=.' + host;
+      }
+    });
   }
 
   // ---------- Meta Pixel ----------
@@ -122,6 +166,7 @@
   // ---------- consent ----------
   function grant() {
     consent = 'granted';
+    loadAnalytics();
     captureAttribution();
     loadPixel();
     if (META_PIXEL_ID) send('PageView', {}, newEventId('pv'));
@@ -132,6 +177,7 @@
     consent = 'denied';
     queue = [];
     store(ATTR_KEY, null);
+    stopAnalytics();
     if (pixelLoaded) {
       window.fbq('consent', 'revoke');
       // Stop further sending; clear Meta's first-party cookies on this domain.
@@ -158,14 +204,15 @@
     var bar = document.createElement('div');
     bar.id = 'sentimo-consent';
     bar.setAttribute('role', 'dialog');
-    bar.setAttribute('aria-label', 'Advertising measurement preferences');
+    bar.setAttribute('aria-label', 'Analytics and advertising preferences');
     bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;' +
       'margin:0 auto;background:#fff;color:#1F2937;border:1px solid #FFE8F0;border-radius:16px;' +
       'box-shadow:0 8px 30px rgba(0,0,0,.18);padding:16px 18px;font:14px/1.45 "DM Sans",system-ui,sans-serif;';
     var text = document.createElement('p');
     text.style.cssText = 'margin:0 0 12px';
-    text.textContent = 'We use Meta advertising measurement to understand which of our ads lead to orders. ' +
-      'It shares limited site activity and, after a purchase, order details with Meta. ';
+    text.textContent = 'We use Google Analytics to understand how our site is used, and Meta advertising ' +
+      'measurement to understand which of our ads lead to orders. They share limited site activity with ' +
+      'Google and Meta and, after a purchase, order details with Meta. ';
     var link = document.createElement('a');
     link.href = '/privacy.html#advertising';
     link.textContent = 'Learn more';
@@ -191,7 +238,7 @@
   }
 
   function init() {
-    if (!META_PIXEL_ID) return;
+    if (!META_PIXEL_ID && !GA_ID) return;
     var stored = read(CONSENT_KEY);
     if (stored === 'granted') return grant();
     if (stored === 'denied') { consent = 'denied'; return; }
