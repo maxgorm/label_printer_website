@@ -4,10 +4,10 @@ module.exports = {
   colors: {
     // Brand pink. Keep it for fills, icons, borders and large text (3:1 is enough there).
     primary: "#F53F7B",
-    // Hover fill for pink buttons. Lighter, so the dark button text stays above 4.5:1.
-    "primary-hover": "#F7568C",
-    // Text on pink fills: 4.97:1 on primary, 5.63:1 on primary-hover (WCAG AA).
-    "on-primary": "#111827",
+    // Hover fill for pink buttons.
+    "primary-hover": "#D92E66",
+    // Text on pink fills (white, by brand choice; 3.57:1 on primary).
+    "on-primary": "#FFFFFF",
     // Pink for small text on white or cream (4.88:1 / 4.63:1), and its hover shade.
     "primary-ink": "#D42A62",
     "primary-ink-hover": "#B01E50",
