@@ -26,9 +26,9 @@
 
     <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" />
     <link rel="preload" href="/assets/fonts/material-icons-round-sentimo.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/assets/css/styles.css?v=20261129-holiday" />
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261208-a11y" />
     <!-- Tailwind (built by npm run build:css) -->
-    <link rel="stylesheet" href="/assets/css/tailwind-main.css?v=20261201-promo" />
+    <link rel="stylesheet" href="/assets/css/tailwind-main.css?v=20261208-a11y" />
     <link rel="canonical" href="https://www.sentimonotes.com/memory-book" />
 
     <script type="application/ld+json">
@@ -53,15 +53,16 @@
   }
 }
     </script>
-    <script defer src="/assets/js/tracking.js?v=20261207-consent"></script>
+    <script defer src="/assets/js/tracking.js?v=20261208-a11y"></script>
 </head>
 <body class="bg-background-light dark:bg-background-dark text-text-main-light dark:text-text-main-dark transition-colors duration-300 font-sans antialiased">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <!-- ===================== ANNOUNCEMENT BANNER ===================== -->
-    <div id="announcement-banner" class="fixed top-0 z-[60] w-full bg-primary text-white">
+    <div id="announcement-banner" role="region" aria-label="Announcement" class="fixed top-0 z-[60] w-full bg-primary text-on-primary">
         <div class="relative mx-auto max-w-7xl px-4 py-2 text-center text-xs font-medium leading-snug sm:px-6 sm:py-2.5 sm:text-sm">
             <p class="mx-auto px-10 sm:px-12">Use code <strong class="font-bold tracking-wide">HOLIDAY10</strong> for an extra 10% off the Holiday Bundle</p>
-            <button type="button" data-close-banner class="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-white/80 transition-colors hover:text-white sm:right-4" aria-label="Close banner">
+            <button type="button" data-close-banner class="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-white/80 transition-colors hover:text-on-primary sm:right-4" aria-label="Close banner">
                 <span class="material-icons-round text-lg leading-none" aria-hidden="true">close</span>
             </button>
         </div>
@@ -77,46 +78,46 @@
 
             <!-- Desktop Navigation -->
             <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-text-muted-light dark:text-text-muted-dark">
-                <a class="nav-link hover:text-primary transition-colors" href="/#how-it-works">How It Works</a>
-                <a class="nav-link hover:text-primary transition-colors" href="/#benefits">Why Sentimo</a>
-                <a class="nav-link hover:text-primary transition-colors" href="/#whats-included">What's Included</a>
-                <a class="nav-link hover:text-primary transition-colors" href="/#faq">FAQ</a>
-                <a class="nav-link hidden lg:inline hover:text-primary transition-colors" href="/#paper">Paper Refills</a>
-                <a class="nav-link hidden lg:inline hover:text-primary transition-colors" href="/memory-book">Memory Books</a>
+                <a class="nav-link hover:text-primary-ink transition-colors" href="/#how-it-works">How It Works</a>
+                <a class="nav-link hover:text-primary-ink transition-colors" href="/#benefits">Why Sentimo</a>
+                <a class="nav-link hover:text-primary-ink transition-colors" href="/#whats-included">What's Included</a>
+                <a class="nav-link hover:text-primary-ink transition-colors" href="/#faq">FAQ</a>
+                <a class="nav-link hidden lg:inline hover:text-primary-ink transition-colors" href="/#paper">Paper Refills</a>
+                <a class="nav-link hidden lg:inline hover:text-primary-ink transition-colors" href="/memory-book">Memory Books</a>
             </div>
 
             <!-- Actions -->
             <div class="flex items-center gap-1 sm:gap-3">
-                <a class="hidden sm:inline-flex bg-primary hover:bg-primary-hover text-white px-6 py-2.5 rounded-full font-bold transition-all shadow-lg shadow-primary/30 hover:shadow-primary/50 text-sm" href="/#reserve" data-select-product="duo" data-track="click_preorder_cta" data-track-location="nav">
+                <a class="hidden sm:inline-flex bg-primary hover:bg-primary-hover text-on-primary px-6 py-2.5 rounded-full font-bold transition-all shadow-lg shadow-primary/30 hover:shadow-primary/50 text-sm" href="/#reserve" data-select-product="duo" data-track="click_preorder_cta" data-track-location="nav">
                     Get the 2-Pack
                 </a>
 
                 <!-- Cart -->
-                <button type="button" data-cart-open class="relative p-2 rounded-full text-text-main-light dark:text-text-main-dark hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-primary transition-colors" aria-label="Open cart" aria-controls="cart-drawer">
+                <button type="button" data-cart-open class="relative p-2 rounded-full text-text-main-light dark:text-text-main-dark hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-primary-ink transition-colors" aria-label="Open cart" aria-controls="cart-drawer">
                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 8z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg>
-                    <span data-cart-count class="hidden absolute -top-0.5 -right-0.5 min-w-[1.25rem] h-5 px-1 rounded-full bg-primary text-white text-[11px] font-bold leading-5 text-center">0</span>
+                    <span data-cart-count class="hidden absolute -top-0.5 -right-0.5 min-w-[1.25rem] h-5 px-1 rounded-full bg-primary text-on-primary text-[11px] font-bold leading-5 text-center">0</span>
                 </button>
 
                 <!-- Mobile Menu Button -->
-                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" aria-label="Open menu">
-                    <span class="material-icons-round">menu</span>
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+                    <span class="material-icons-round" aria-hidden="true">menu</span>
                 </button>
             </div>
         </div>
 
         <!-- Mobile Menu -->
         <div id="mobile-menu" class="hidden md:hidden bg-background-light dark:bg-background-dark border-t border-gray-100 dark:border-gray-800 px-6 py-4 space-y-4">
-            <a class="block text-sm font-medium text-text-muted-light dark:text-text-muted-dark hover:text-primary transition-colors py-2" href="/#how-it-works">How It Works</a>
-            <a class="block text-sm font-medium text-text-muted-light dark:text-text-muted-dark hover:text-primary transition-colors py-2" href="/#benefits">Why Sentimo</a>
-            <a class="block text-sm font-medium text-text-muted-light dark:text-text-muted-dark hover:text-primary transition-colors py-2" href="/#whats-included">What's Included</a>
-            <a class="block text-sm font-medium text-text-muted-light dark:text-text-muted-dark hover:text-primary transition-colors py-2" href="/#faq">FAQ</a>
+            <a class="block text-sm font-medium text-text-muted-light dark:text-text-muted-dark hover:text-primary-ink transition-colors py-2" href="/#how-it-works">How It Works</a>
+            <a class="block text-sm font-medium text-text-muted-light dark:text-text-muted-dark hover:text-primary-ink transition-colors py-2" href="/#benefits">Why Sentimo</a>
+            <a class="block text-sm font-medium text-text-muted-light dark:text-text-muted-dark hover:text-primary-ink transition-colors py-2" href="/#whats-included">What's Included</a>
+            <a class="block text-sm font-medium text-text-muted-light dark:text-text-muted-dark hover:text-primary-ink transition-colors py-2" href="/#faq">FAQ</a>
             <div class="border-t border-gray-100 dark:border-gray-800 pt-3 space-y-1">
                 <p class="text-[11px] font-bold uppercase tracking-wider text-text-muted-light dark:text-text-muted-dark">Already have Sentimo?</p>
-                <a class="flex items-center gap-2 text-sm font-medium text-text-muted-light dark:text-text-muted-dark hover:text-primary transition-colors py-2" href="/#paper"><span class="material-icons-round text-primary !text-[20px]" aria-hidden="true">receipt_long</span>Paper Refills</a>
-                <a class="flex items-center gap-2 text-sm font-medium text-text-muted-light dark:text-text-muted-dark hover:text-primary transition-colors py-2" href="/memory-book"><span class="material-icons-round text-primary !text-[20px]" aria-hidden="true">menu_book</span>Memory Books</a>
-                <a class="flex items-center gap-2 text-sm font-medium text-text-muted-light dark:text-text-muted-dark hover:text-primary transition-colors py-2" href="/download" data-track="click_download_cta" data-track-location="mobile_menu"><span class="material-icons-round text-primary !text-[20px]" aria-hidden="true">download</span>Download the App</a>
+                <a class="flex items-center gap-2 text-sm font-medium text-text-muted-light dark:text-text-muted-dark hover:text-primary-ink transition-colors py-2" href="/#paper"><span class="material-icons-round text-primary !text-[20px]" aria-hidden="true">receipt_long</span>Paper Refills</a>
+                <a class="flex items-center gap-2 text-sm font-medium text-text-muted-light dark:text-text-muted-dark hover:text-primary-ink transition-colors py-2" href="/memory-book"><span class="material-icons-round text-primary !text-[20px]" aria-hidden="true">menu_book</span>Memory Books</a>
+                <a class="flex items-center gap-2 text-sm font-medium text-text-muted-light dark:text-text-muted-dark hover:text-primary-ink transition-colors py-2" href="/download" data-track="click_download_cta" data-track-location="mobile_menu"><span class="material-icons-round text-primary !text-[20px]" aria-hidden="true">download</span>Download the App</a>
             </div>
-            <a class="block sm:hidden bg-primary hover:bg-primary-hover text-white px-6 py-3.5 rounded-full font-bold text-center" href="/#reserve" data-select-product="duo" data-track="click_preorder_cta" data-track-location="mobile_menu">Get the 2-Pack for <span data-duo-price>$49.99</span></a>
+            <a class="block sm:hidden bg-primary hover:bg-primary-hover text-on-primary px-6 py-3.5 rounded-full font-bold text-center" href="/#reserve" data-select-product="duo" data-track="click_preorder_cta" data-track-location="mobile_menu">Get the 2-Pack for <span data-duo-price>$49.99</span></a>
         </div>
     </nav>
     <script>
@@ -145,12 +146,12 @@
     })();
     </script>
 
-    <main class="pt-[4.75rem] md:pt-28 pb-16">
+    <main id="main-content" tabindex="-1" class="pt-[4.75rem] md:pt-28 pb-16">
         <!-- ===================== PRODUCT ===================== -->
         <section id="memory-book" class="pt-4 pb-10 lg:py-8">
             <div class="max-w-6xl mx-auto px-4 sm:px-6">
                 <nav aria-label="Breadcrumb" class="mb-4 text-sm text-text-muted-light dark:text-text-muted-dark">
-                    <a href="/" class="hover:text-primary">Sentimo</a> <span aria-hidden="true">/</span> <span aria-current="page">Memory Book</span>
+                    <a href="/" class="hover:text-primary-ink">Sentimo</a> <span aria-hidden="true">/</span> <span aria-current="page">Memory Book</span>
                 </nav>
                 <div class="grid min-w-0 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-6 lg:gap-12 items-start">
                     <!-- Gallery -->
@@ -193,9 +194,9 @@
 
                     <!-- Details and add to cart -->
                     <div class="w-full min-w-0 lg:max-w-[30rem]">
-                        <span class="inline-block rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-white">New!</span>
+                        <span class="inline-block rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-on-primary">New!</span>
                         <h1 class="mt-2 text-[1.875rem] sm:text-4xl lg:text-[2.5rem] font-extrabold leading-[1.1] tracking-tight">The Sentimo Memory Book</h1>
-                        <p class="mt-1 text-lg font-bold text-primary">Little notes. Big memories.</p>
+                        <p class="mt-1 text-lg font-bold text-primary-ink">Little notes. Big memories.</p>
                         <p class="mt-3 text-[2rem] font-extrabold leading-none tracking-tight"><span id="book-price">$4.99</span></p>
 
                         <fieldset class="mt-5">
@@ -238,7 +239,7 @@
                             <span id="book-shipping-note" aria-live="polite">$4.99 U.S. shipping, free on orders of $25+ &middot; Delivered in 2-5 days</span>
                         </p>
 
-                        <button id="book-add-btn" type="button" class="mt-5 inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-4 text-lg font-bold text-white shadow-lg shadow-primary/30 transition-all hover:bg-primary-hover hover:shadow-primary/50" data-track="click_add_to_cart" data-track-location="memory_book_page">
+                        <button id="book-add-btn" type="button" class="mt-5 inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-4 text-lg font-bold text-on-primary shadow-lg shadow-primary/30 transition-all hover:bg-primary-hover hover:shadow-primary/50" data-track="click_add_to_cart" data-track-location="memory_book_page">
                             <span id="book-cta-label">Add Memory Book to Cart &middot; $4.99</span>
                         </button>
                         <p class="mt-2 text-center text-xs text-text-muted-light dark:text-text-muted-dark">Sticker paper and printers are sold separately.</p>
@@ -267,9 +268,9 @@
                 <div class="flex flex-col items-start gap-4 rounded-2xl bg-accent-pink/60 p-6 dark:bg-primary/10 sm:flex-row sm:items-center sm:justify-between sm:p-8">
                     <div>
                         <h2 id="pair-title" class="text-xl sm:text-2xl font-extrabold tracking-tight">New to Sentimo?</h2>
-                        <p class="mt-1 text-sm text-text-muted-light dark:text-text-muted-dark">Send printed notes, doodles, and photos to someone you love, then keep your favorites in a Memory Book.</p>
+                        <p class="mt-1 text-sm text-gray-600 dark:text-text-muted-dark">Send printed notes, doodles, and photos to someone you love, then keep your favorites in a Memory Book.</p>
                     </div>
-                    <a href="/#reserve" class="inline-flex flex-none items-center justify-center rounded-full bg-primary px-6 py-3 font-bold text-white shadow-lg shadow-primary/30 transition-colors hover:bg-primary-hover" data-track="click_preorder_cta" data-track-location="memory_book_page">Shop Sentimo printers</a>
+                    <a href="/#reserve" class="inline-flex flex-none items-center justify-center rounded-full bg-primary px-6 py-3 font-bold text-on-primary shadow-lg shadow-primary/30 transition-colors hover:bg-primary-hover" data-track="click_preorder_cta" data-track-location="memory_book_page">Shop Sentimo printers</a>
                 </div>
             </div>
         </section>
@@ -288,10 +289,10 @@
                         Bringing back the charm of physical notes in a digital world. Designed with ❤️ in Ann Arbor, Michigan.
                     </p>
                     <div class="flex space-x-4 justify-center sm:justify-start">
-                        <a class="text-gray-400 hover:text-primary transition-colors flex items-center justify-center w-8 h-8" href="https://www.tiktok.com/@sentimonotes" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+                        <a class="text-gray-400 hover:text-primary-ink transition-colors flex items-center justify-center w-8 h-8" href="https://www.tiktok.com/@sentimonotes" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
                             <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.01.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.12-3.39-3.37-3.39-5.69.05-1.92 1.14-3.81 2.87-4.66 1.42-.71 3.09-.84 4.62-.48V16.3c-1.96-.33-4.06.66-4.57 2.65-.21.84-.04 1.74.52 2.45.64.84 1.77 1.19 2.8 1.11 1.73-.13 3.09-1.69 3.14-3.44.11-4.8.04-9.61.03-14.41-.01-1.57-.02-3.15-.02-4.65z"/></svg>
                         </a>
-                        <a class="text-gray-400 hover:text-primary transition-colors flex items-center justify-center w-8 h-8" href="https://www.instagram.com/sentimonotes" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                        <a class="text-gray-400 hover:text-primary-ink transition-colors flex items-center justify-center w-8 h-8" href="https://www.instagram.com/sentimonotes" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
                             <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 1.76-6.98 6.979-.058 1.28-.072 1.688-.072 4.948s.014 3.668.072 4.948c.2 5.236 2.64 6.78 6.98 6.979 1.28.058 1.689.072 4.947.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-1.762 6.979-6.979.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-5.235-2.628-6.78-6.979-6.98-1.28-.058-1.689-.072-4.948-.072zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
                         </a>
                     </div>
@@ -301,14 +302,14 @@
                 <div>
                     <h3 class="font-bold mb-4">Product</h3>
                     <ul class="space-y-3 text-sm text-text-muted-light dark:text-text-muted-dark">
-                        <li><a class="hover:text-primary transition-colors" href="/#how-it-works">How It Works</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="/#whats-included">What's Included</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="/#reserve">Order</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="/#paper">Paper Refills</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="/memory-book">Memory Books</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="/download" data-track="click_download_cta" data-track-location="footer">Download the App</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="/#faq">FAQ</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="/gifts/long-distance-relationship-gifts">Long-Distance Gift Ideas</a></li>
+                        <li><a class="hover:text-primary-ink transition-colors" href="/#how-it-works">How It Works</a></li>
+                        <li><a class="hover:text-primary-ink transition-colors" href="/#whats-included">What's Included</a></li>
+                        <li><a class="hover:text-primary-ink transition-colors" href="/#reserve">Order</a></li>
+                        <li><a class="hover:text-primary-ink transition-colors" href="/#paper">Paper Refills</a></li>
+                        <li><a class="hover:text-primary-ink transition-colors" href="/memory-book">Memory Books</a></li>
+                        <li><a class="hover:text-primary-ink transition-colors" href="/download" data-track="click_download_cta" data-track-location="footer">Download the App</a></li>
+                        <li><a class="hover:text-primary-ink transition-colors" href="/#faq">FAQ</a></li>
+                        <li><a class="hover:text-primary-ink transition-colors" href="/gifts/long-distance-relationship-gifts">Long-Distance Gift Ideas</a></li>
                     </ul>
                 </div>
 
@@ -316,10 +317,11 @@
                 <div>
                     <h3 class="font-bold mb-4">Company</h3>
                     <ul class="space-y-3 text-sm text-text-muted-light dark:text-text-muted-dark">
-                        <li><a class="hover:text-primary transition-colors" href="/terms.html">Terms</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="/order-policy.html">Order Policy</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="/privacy.html">Privacy Policy</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="mailto:support@sentimonotes.com">support@sentimonotes.com</a></li>
+                        <li><a class="hover:text-primary-ink transition-colors" href="/terms.html">Terms</a></li>
+                        <li><a class="hover:text-primary-ink transition-colors" href="/order-policy.html">Order Policy</a></li>
+                        <li><a class="hover:text-primary-ink transition-colors" href="/privacy.html">Privacy Policy</a></li>
+                        <li><a class="hover:text-primary-ink transition-colors" href="/accessibility">Accessibility</a></li>
+                        <li><a class="hover:text-primary-ink transition-colors" href="mailto:support@sentimonotes.com">support@sentimonotes.com</a></li>
                     </ul>
                 </div>
             </div>
@@ -354,9 +356,9 @@
                     <p class="font-bold">Your cart is empty</p>
                     <p class="mt-1 text-sm text-text-muted-light dark:text-text-muted-dark">Pick your printers, paper, or Memory Books to get started.</p>
                     <div class="mt-5 flex flex-col items-center gap-2">
-                        <a href="/#reserve" data-cart-close data-select-product="duo" class="inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-full font-bold text-sm">Shop the 2-Pack</a>
-                        <a href="/#paper" data-cart-close class="text-sm font-medium text-primary underline underline-offset-2">Shop paper refills</a>
-                        <a href="/memory-book" class="text-sm font-medium text-primary underline underline-offset-2">Shop Memory Books</a>
+                        <a href="/#reserve" data-cart-close data-select-product="duo" class="inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary px-6 py-3 rounded-full font-bold text-sm">Shop the 2-Pack</a>
+                        <a href="/#paper" data-cart-close class="text-sm font-medium text-primary-ink underline underline-offset-2">Shop paper refills</a>
+                        <a href="/memory-book" class="text-sm font-medium text-primary-ink underline underline-offset-2">Shop Memory Books</a>
                     </div>
                 </div>
 
@@ -376,13 +378,13 @@
                     <div class="flex justify-between border-t border-gray-100 dark:border-gray-800 pt-2 text-base font-bold"><span>Estimated total</span><span id="cart-total">$0.00</span></div>
                     <p class="text-xs text-text-muted-light dark:text-text-muted-dark">Taxes and discount codes are applied at checkout.</p>
                 </div>
-                <button id="cart-checkout" type="button" disabled class="mt-3 inline-flex w-full items-center justify-center bg-primary hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 py-3.5 rounded-full font-bold text-[1.1875rem] shadow-lg shadow-primary/30 transition-colors" data-track="click_checkout" data-track-location="cart">
+                <button id="cart-checkout" type="button" disabled class="mt-3 inline-flex w-full items-center justify-center bg-primary hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed text-on-primary px-6 py-3.5 rounded-full font-bold text-[1.1875rem] shadow-lg shadow-primary/30 transition-colors" data-track="click_checkout" data-track-location="cart">
                     <span id="cart-checkout-text">Checkout</span>
                 </button>
                 <p id="cart-error" class="hidden mt-2 text-sm text-red-500" role="alert"></p>
-                <button id="cart-keep-shopping" type="button" class="mt-2 w-full py-2 text-sm font-medium text-text-muted-light dark:text-text-muted-dark hover:text-primary transition-colors">Keep shopping</button>
+                <button id="cart-keep-shopping" type="button" class="mt-2 w-full py-2 text-sm font-medium text-text-muted-light dark:text-text-muted-dark hover:text-primary-ink transition-colors">Keep shopping</button>
                 <p class="mt-1 text-center text-[11px] text-text-muted-light dark:text-text-muted-dark">
-                    By checking out, you agree to our <a href="/terms.html" class="text-primary hover:underline">Terms</a> and <a href="/order-policy.html" class="text-primary hover:underline">Order Policy</a>.
+                    By checking out, you agree to our <a href="/terms.html" class="text-primary-ink hover:underline">Terms</a> and <a href="/order-policy.html" class="text-primary-ink hover:underline">Order Policy</a>.
                 </p>
             </div>
         </div>
@@ -392,7 +394,7 @@
     <div id="paper-addon-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="paper-addon-title" aria-describedby="paper-addon-desc">
         <div id="paper-addon-backdrop" class="absolute inset-0 bg-black/50"></div>
         <div class="relative w-full max-w-[28rem] max-h-[92vh] overflow-y-auto rounded-2xl border border-gray-100 dark:border-gray-700 bg-surface-light dark:bg-surface-dark p-5 sm:p-6 text-center shadow-2xl">
-            <button id="paper-addon-close" type="button" class="absolute right-3 top-3 text-2xl leading-none text-text-muted-light hover:text-primary dark:text-text-muted-dark" aria-label="Close and go back to my cart">&times;</button>
+            <button id="paper-addon-close" type="button" class="absolute right-3 top-3 text-2xl leading-none text-text-muted-light hover:text-primary-ink dark:text-text-muted-dark" aria-label="Close and go back to my cart">&times;</button>
             <span class="inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-green-700">Bundle deal &middot; 1 per order</span>
             <h3 id="paper-addon-title" class="mt-3 text-[1.375rem] sm:text-2xl font-bold leading-tight">Add paper rolls from just <span class="text-primary">$4.99</span></h3>
             <p id="paper-addon-desc" class="mt-1 text-sm text-text-muted-light dark:text-text-muted-dark">Pick one pack and save up to $3.00 when you add it to your printer order. Sticker paper; each roll prints about 50&ndash;60 photos or 80&ndash;100 notes.</p>
@@ -406,7 +408,7 @@
                         <span class="text-xl font-bold text-primary">$4.99</span>
                     </span>
                     <span class="mt-1 rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-bold text-green-700">Save $2.00</span>
-                    <button type="button" data-addon-choice="classic" class="mt-3 w-full whitespace-nowrap rounded-full bg-primary px-2 py-2 text-[0.8125rem] sm:text-sm font-bold text-white hover:bg-primary-hover transition-colors" aria-label="Add Classic and check out">Add &amp; checkout</button>
+                    <button type="button" data-addon-choice="classic" class="mt-3 w-full whitespace-nowrap rounded-full bg-primary px-2 py-2 text-[0.8125rem] sm:text-sm font-bold text-on-primary hover:bg-primary-hover transition-colors" aria-label="Add Classic and check out">Add &amp; checkout</button>
                 </div>
                 <div class="flex flex-col items-center rounded-xl border-2 border-gray-200 dark:border-gray-700 p-2.5 sm:p-3">
                     <span class="flex h-16 w-full items-center justify-center"><img src="/assets/cutouts/paper-dreamy-row.webp" alt="Five rolls of thermal paper in white, lavender, yellow, pink, and blue" loading="lazy" class="h-12 w-full max-w-[9rem] object-contain" /></span>
@@ -417,15 +419,15 @@
                         <span class="text-xl font-bold text-primary">$6.99</span>
                     </span>
                     <span class="mt-1 rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-bold text-green-700">Save $3.00</span>
-                    <button type="button" data-addon-choice="dreamy" class="mt-3 w-full whitespace-nowrap rounded-full bg-primary px-2 py-2 text-[0.8125rem] sm:text-sm font-bold text-white hover:bg-primary-hover transition-colors" aria-label="Add Dreamy and check out">Add &amp; checkout</button>
+                    <button type="button" data-addon-choice="dreamy" class="mt-3 w-full whitespace-nowrap rounded-full bg-primary px-2 py-2 text-[0.8125rem] sm:text-sm font-bold text-on-primary hover:bg-primary-hover transition-colors" aria-label="Add Dreamy and check out">Add &amp; checkout</button>
                 </div>
             </div>
-            <button id="paper-addon-skip" type="button" class="mt-4 text-sm font-medium text-text-muted-light hover:text-primary dark:text-text-muted-dark underline">No thanks, continue to checkout</button>
+            <button id="paper-addon-skip" type="button" class="mt-4 text-sm font-medium text-text-muted-light hover:text-primary-ink dark:text-text-muted-dark underline">No thanks, continue to checkout</button>
         </div>
     </div>
 
-    <script src="/assets/js/main.js?v=20261124-sticky"></script>
-    <script src="/assets/js/shipping-waitlist.js?v=20261129-waitlist"></script>
+    <script src="/assets/js/main.js?v=20261208-a11y"></script>
+    <script src="/assets/js/shipping-waitlist.js?v=20261208-a11y"></script>
     <script src="/assets/js/shipping.js?v=20261129-waitlist"></script>
     <script src="/assets/js/cart.js?v=20261129-bundle-now"></script>
     <script src="/assets/js/memory-book.js?v=20261125-books"></script>

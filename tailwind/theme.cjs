@@ -2,8 +2,15 @@
 // blocks the pages used with the Tailwind CDN.
 module.exports = {
   colors: {
+    // Brand pink. Keep it for fills, icons, borders and large text (3:1 is enough there).
     primary: "#F53F7B",
-    "primary-hover": "#D92E66",
+    // Hover fill for pink buttons. Lighter, so the dark button text stays above 4.5:1.
+    "primary-hover": "#F7568C",
+    // Text on pink fills: 4.97:1 on primary, 5.63:1 on primary-hover (WCAG AA).
+    "on-primary": "#111827",
+    // Pink for small text on white or cream (4.88:1 / 4.63:1), and its hover shade.
+    "primary-ink": "#D42A62",
+    "primary-ink-hover": "#B01E50",
     "accent-pink": "#FFE8F0",
     "background-light": "#FFF9F5",
     "background-dark": "#18181B",

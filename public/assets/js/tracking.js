@@ -216,7 +216,7 @@
     var link = document.createElement('a');
     link.href = '/privacy.html#advertising';
     link.textContent = 'Learn more';
-    link.style.cssText = 'color:#F53F7B;text-decoration:underline';
+    link.style.cssText = 'color:#D42A62;text-decoration:underline';
     text.appendChild(link);
     var row = document.createElement('div');
     row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap';
@@ -225,7 +225,7 @@
       b.type = 'button';
       b.textContent = label;
       b.style.cssText = 'cursor:pointer;border-radius:999px;padding:8px 18px;font:inherit;font-weight:600;' +
-        (primary ? 'background:#F53F7B;color:#fff;border:1px solid #F53F7B' : 'background:#fff;color:#1F2937;border:1px solid #D1D5DB');
+        (primary ? 'background:#F53F7B;color:#111827;border:1px solid #F53F7B' : 'background:#fff;color:#1F2937;border:1px solid #D1D5DB');
       b.addEventListener('click', function () { choose(value); });
       return b;
     }
