@@ -228,6 +228,7 @@
             var offset = banner && banner.isConnected ? banner.offsetHeight + 'px' : '0';
             if (navbar) navbar.style.top = offset;
             document.body.style.paddingTop = offset;
+            document.documentElement.style.scrollPaddingTop = (navbar ? navbar.getBoundingClientRect().bottom : 100) + 'px';
         }
 
         var closeButton = banner && banner.querySelector('[data-close-banner]');
@@ -1151,7 +1152,7 @@
         </div>
     </div>
 
-    <script src="/assets/js/main.js?v=20261208-a11y"></script>
+    <script src="/assets/js/main.js?v=20261209-scroll"></script>
     <script src="/assets/js/shipping-waitlist.js?v=20261208-a11y"></script>
     <script src="/assets/js/shipping.js?v=20261129-waitlist"></script>
     <script src="/assets/js/cart.js?v=20261129-bundle-now"></script>

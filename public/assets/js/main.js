@@ -1,5 +1,5 @@
 /**
- * Sentimo Website – Main JavaScript
+ * Sentimo Website â€“ Main JavaScript
  * Handles: mobile menu, scroll animations, counter, video modal, nav highlighting, FAQ accordion
  */
 
@@ -210,8 +210,13 @@
                 if (target) {
                     e.preventDefault();
                     
-                    const navbarHeight = navbar?.offsetHeight || 80;
-                    const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - navbarHeight;
+                    const headerBottom = navbar?.getBoundingClientRect().bottom || 80;
+                    // Use layout positions so the scroll-reveal transform does not shift the destination.
+                    let targetTop = 0;
+                    for (let element = target; element; element = element.offsetParent) {
+                        targetTop += element.offsetTop;
+                    }
+                    const targetPosition = targetTop - headerBottom;
                     
                     smoothScrollTo(targetPosition, 800);
                 }
