@@ -9,6 +9,7 @@ const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const SESSION = /^cs_(?:live|test)_[A-Za-z0-9]{1,180}$/;
 const ADDRESS_KEYS = ['line1', 'line2', 'city', 'state', 'postal_code', 'country'];
 const clean = (s, max = 160) => typeof s === 'string' ? s.trim().slice(0, max) : '';
+const usCountry = /^(?:us|usa|unitedstates|unitedstatesofamerica)$/;
 
 function billingAddress(session) {
   // The charge is a snapshot of the billing details at payment time. Checkout
@@ -69,7 +70,7 @@ export function makeHandler({fetcher = fetch, client = createClient, StripeClien
       let total = 0, absent = 0;
       for (let offset = 0; ; offset += 500) {
         if (offset >= 100000) return res.status(503).json({error:'Too many orders for one map.'});
-        const {data,error} = await db.from('preorders').select('shipping_city,shipping_state,shipping_country')
+        const {data,error} = await db.from('preorders').select('shipping_city,shipping_state,shipping_country,shipping_postal_code')
           .or('order_status.in.(paid,partially_refunded),fulfillment_status.in.(shipped,fulfilled)')
           .order('id').range(offset, offset+499).abortSignal(deadline);
         if (error || !Array.isArray(data)) throw Error('Could not read order destinations.');
@@ -77,11 +78,15 @@ export function makeHandler({fetcher = fetch, client = createClient, StripeClien
           const country = clean(row.shipping_country, 120), city = clean(row.shipping_city, 120), region = clean(row.shipping_state, 120);
           total++;
           if (!country) { absent++; continue; }
-          const values = [country,region,city];
+          // ZIP areas help with U.S. aliases and small places the city index misses.
+          // Strip ZIP+4 and omit all non-U.S. postal codes before returning the groups.
+          const postal = usCountry.test(country.toLowerCase().replace(/[^a-z]/g,''))
+            ? clean(row.shipping_postal_code, 24).match(/^([0-9]{5})(?:-?[0-9]{4})?$/)?.[1] || null : null;
+          const values = [country,region,city,postal||''];
           const key = JSON.stringify(values.map(s => s.toLowerCase()));
           const existing = groups.get(key);
           if (existing) existing.count++;
-          else groups.set(key, {country, region, city, count:1});
+          else groups.set(key, {country, region, city, ...(postal?{postal}:{}), count:1});
         }
         if (data.length < 500) break;
       }
