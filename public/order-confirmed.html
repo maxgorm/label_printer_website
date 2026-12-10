@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/assets/css/styles.css?v=20261208-white" />
     <!-- Tailwind (built by npm run build:css) -->
     <link rel="stylesheet" href="/assets/css/tailwind-main.css?v=20261208-white" />
-    <script defer src="/assets/js/tracking.js?v=20261208-white"></script>
+    <script defer src="/assets/js/tracking.js?v=20261210-openai"></script>
 </head>
 <body class="bg-background-light dark:bg-background-dark text-text-main-light dark:text-text-main-dark transition-colors duration-300 font-sans antialiased flex flex-col min-h-screen">
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -119,6 +119,7 @@
             try { localStorage.removeItem('sentimo_cart_v1'); } catch (e) { /* ignore */ }
             var flagKey = 'sentimo_purchase_' + sessionId;
             var gaFlagKey = 'sentimo_ga_purchase_' + sessionId;
+            var openaiFlagKey = 'sentimo_openai_purchase_' + sessionId;
             fetch('/api/order-purchase?session_id=' + encodeURIComponent(sessionId), { cache: 'no-store' })
                 .then(function (r) { return r.json(); })
                 .then(function (data) {
@@ -140,7 +141,6 @@
                         try { localStorage.setItem(gaFlagKey, '1'); } catch (e) { /* ignore */ }
                     }
                     if (!window.SentimoTrack) return;
-                    try { if (localStorage.getItem(flagKey)) return; } catch (e) { return; }
                     var eventId = p.event_id;
                     delete p.event_id;
                     // Only mark as sent when the pixel actually fired (consent granted).
@@ -148,7 +148,12 @@
                         var state = window.SentimoTrack.consentState();
                         if (state === 'pending') return;
                         clearInterval(wait);
-                        if (window.SentimoTrack.track('Purchase', p, eventId)) {
+                        var metaSent = false, openaiSent = false;
+                        try { metaSent = !!localStorage.getItem(flagKey); openaiSent = !!localStorage.getItem(openaiFlagKey); } catch (e) { return; }
+                        if (!openaiSent && window.SentimoTrack.openaiPurchase(p, eventId)) {
+                            try { localStorage.setItem(openaiFlagKey, '1'); } catch (e) { /* ignore */ }
+                        }
+                        if (!metaSent && window.SentimoTrack.track('Purchase', p, eventId)) {
                             try { localStorage.setItem(flagKey, '1'); } catch (e) { /* ignore */ }
                         }
                     }, 300);

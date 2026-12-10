@@ -18,11 +18,12 @@
 
   var META_PIXEL_ID = '1316836297198762';
   var GA_ID = 'G-XF7KSGXZVW';
+  var OPENAI_PIXEL_ID = 'PiJ397LzGEEWAM2CUF2z2p';
   var script = document.currentScript;
   var NO_PIXEL = !!(script && script.hasAttribute('data-no-pixel'));
-  if (NO_PIXEL) META_PIXEL_ID = '';
+  if (NO_PIXEL) { META_PIXEL_ID = ''; OPENAI_PIXEL_ID = ''; }
 
-  var CONSENT_KEY = 'sentimo_consent';
+  var CONSENT_KEY = 'sentimo_consent_v2';
   var ATTR_KEY = 'sentimo_attr';
   var OPT_IN_COUNTRIES = ('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE ' +
     'IS LI NO GB CH').split(' ');
@@ -31,6 +32,7 @@
   var queue = [];
   var pixelLoaded = false;
   var gaLoaded = false;
+  var openaiLoaded = false;
 
   function store(key, value) {
     try {
@@ -122,6 +124,37 @@
     return true;
   }
 
+  // OpenAI's pixel captures the ad click reference on landing pages.
+  function loadOpenAI() {
+    if (!OPENAI_PIXEL_ID) return;
+    if (openaiLoaded) { window.oaiq('consent', true); return; }
+    openaiLoaded = true;
+    (function (w, d) {
+      if (w.oaiq) return;
+      var q = function () { q.q.push(arguments); };
+      q.q = [];
+      w.oaiq = q;
+      var s = d.createElement('script');
+      s.async = true;
+      s.src = 'https://bzrcdn.openai.com/sdk/oaiq.min.js';
+      d.head.appendChild(s);
+    })(window, document);
+    window.oaiq('consent', true);
+    window.oaiq('init', { pixelId: OPENAI_PIXEL_ID });
+  }
+
+  function openaiPurchase(p, eventId) {
+    if (consent !== 'granted' || !OPENAI_PIXEL_ID) return false;
+    loadOpenAI();
+    window.oaiq('measure', 'order_created', {
+      type: 'contents', amount: Math.round(p.value * 100), currency: p.currency,
+      contents: (p.contents || []).map(function (item) {
+        return { id: item.id, content_type: 'product', quantity: item.quantity };
+      })
+    }, { event_id: eventId });
+    return true;
+  }
+
   // ---------- attribution (first-party, only with consent) ----------
   function captureAttribution() {
     var params = new URLSearchParams(window.location.search);
@@ -169,6 +202,7 @@
     loadAnalytics();
     captureAttribution();
     loadPixel();
+    loadOpenAI();
     if (META_PIXEL_ID) send('PageView', {}, newEventId('pv'));
     var pending = queue; queue = [];
     pending.forEach(function (item) { track(item[0], item[1], item[2]); });
@@ -178,6 +212,7 @@
     queue = [];
     store(ATTR_KEY, null);
     stopAnalytics();
+    if (openaiLoaded) window.oaiq('consent', false);
     if (pixelLoaded) {
       window.fbq('consent', 'revoke');
       // Stop further sending; clear Meta's first-party cookies on this domain.
@@ -210,9 +245,9 @@
       'box-shadow:0 8px 30px rgba(0,0,0,.18);padding:16px 18px;font:14px/1.45 "DM Sans",system-ui,sans-serif;';
     var text = document.createElement('p');
     text.style.cssText = 'margin:0 0 12px';
-    text.textContent = 'We use Google Analytics to understand how our site is used, and Meta advertising ' +
+    text.textContent = 'We use Google Analytics to understand how our site is used, and Meta and OpenAI advertising ' +
       'measurement to understand which of our ads lead to orders. They share limited site activity with ' +
-      'Google and Meta and, after a purchase, order details with Meta. ';
+      'Google, Meta and OpenAI and, after a purchase, order details with Meta and OpenAI. ';
     var link = document.createElement('a');
     link.href = '/privacy.html#advertising';
     link.textContent = 'Learn more';
@@ -240,9 +275,11 @@
   function init() {
     if (!META_PIXEL_ID && !GA_ID) return;
     var stored = read(CONSENT_KEY);
+    // Preserve existing opt-outs while asking for a fresh choice for the new partner.
+    if (!stored && read('sentimo_consent') === 'denied') stored = 'denied';
+    if (navigator.globalPrivacyControl === true) { deny(); return; }
     if (stored === 'granted') return grant();
     if (stored === 'denied') { consent = 'denied'; return; }
-    if (navigator.globalPrivacyControl === true) { consent = 'denied'; return; }
 
     fetch('/api/geo', { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -259,6 +296,7 @@
 
   window.SentimoTrack = {
     track: track,
+    openaiPurchase: openaiPurchase,
     newEventId: newEventId,
     attribution: attribution,
     consentState: function () { return consent; },

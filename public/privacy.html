@@ -31,7 +31,7 @@
     <!-- Tailwind (built by npm run build:css) -->
     <link rel="stylesheet" href="/assets/css/tailwind-main.css?v=20261208-white" />
     <link rel="canonical" href="https://www.sentimonotes.com/privacy.html" />
-    <script defer src="/assets/js/tracking.js?v=20261208-white"></script>
+    <script defer src="/assets/js/tracking.js?v=20261210-openai"></script>
 </head>
 <body class="bg-background-light dark:bg-background-dark text-text-main-light dark:text-text-main-dark transition-colors duration-300 font-sans antialiased">
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -144,7 +144,7 @@
                         <li><strong>Your cart:</strong> the items in your cart, until you complete your order or clear your browser storage.</li>
                         <li><strong>Campaign tags:</strong> only if analytics and advertising measurement is on for you, the campaign tags in the link you arrived from (such as UTM parameters or a creator referral code), the Meta click identifier, and the page you landed on. We remove them if you turn measurement off.</li>
                         <li><strong>Order flags:</strong> a record that your purchase was already reported, so refreshing the order confirmation page does not count it twice.</li>
-                        <li><strong>Google Analytics and Meta cookies:</strong> only if analytics and advertising measurement is on for you (see Sections 7 and 8).</li>
+                        <li><strong>Google Analytics, Meta and OpenAI cookies:</strong> only if analytics and advertising measurement is on for you (see Sections 7 and 8).</li>
                     </ul>
 
                     <h2 id="how-we-use">3. How We Use Information</h2>
@@ -168,7 +168,7 @@
                     <p>If you are in the United Kingdom, the European Economic Area, or Switzerland, we rely on the following legal bases:</p>
                     <ul>
                         <li><strong>Performance of a contract:</strong> providing your account, pairing, note delivery, and printing; processing, shipping, and supporting your orders, including refunds, replacements, and warranty claims; administering a giveaway you entered under its official rules; and sending service and order messages.</li>
-                        <li><strong>Consent:</strong> Google Analytics, Meta advertising measurement, and campaign tags stored in your browser; mailing list emails; and publishing your review, name, and photos. You can withdraw consent at any time (see Section 11). Withdrawing does not affect processing that took place before.</li>
+                        <li><strong>Consent:</strong> Google Analytics, Meta and OpenAI advertising measurement, and campaign tags stored in your browser; mailing list emails; and publishing your review, name, and photos. You can withdraw consent at any time (see Section 11). Withdrawing does not affect processing that took place before.</li>
                         <li><strong>Legitimate interests:</strong> screening notes and reviewing reports to keep users safe; preventing fraud, abuse, and use of unauthorized hardware; securing and debugging the Service; using your approximate country to show the right shipping options and consent choices; verifying reviews as purchases; responding to support requests; and establishing or defending legal claims. We balance these interests against your rights, and you can object to this processing (see Section 11).</li>
                         <li><strong>Legal obligation:</strong> keeping tax and accounting records, and responding to lawful requests from authorities.</li>
                     </ul>
@@ -181,7 +181,7 @@
                         <li><strong>Service providers:</strong> we use vendors to help operate the Service, listed in Section 6.
                             These providers process information on our behalf under contractual restrictions.</li>
                         <li><strong>Shipping carriers:</strong> we share your name, shipping address, and, for international orders, phone number with the carriers that deliver your order and complete customs forms.</li>
-                        <li><strong>Advertising measurement partner:</strong> Meta, if advertising measurement is on for you (see Section 8).</li>
+                        <li><strong>Advertising measurement partner:</strong> Meta and OpenAI, if advertising measurement is on for you (see Section 8).</li>
                         <li><strong>Legal and safety:</strong> we may disclose information if we reasonably believe it is necessary to comply with law, respond to lawful requests,
                             protect rights and safety, investigate fraud or abuse, or enforce our terms.</li>
                         <li><strong>Business transfers:</strong> if we are involved in a merger, acquisition, financing, reorganization, or sale of assets, information may be transferred
@@ -200,7 +200,7 @@
                         <li><strong>Vercel</strong>: website hosting, server functions, server logs, and determining your country from your IP address.</li>
                         <li><strong>Resend</strong>: sending order, shipping, and mailing list emails, and storing our mailing list.</li>
                         <li><strong>Google Analytics</strong> (Google): website analytics, if you allow it (see Section 7).</li>
-                        <li><strong>Meta</strong>: advertising measurement, if you allow it (see Section 8).</li>
+                        <li><strong>Meta and OpenAI</strong>: advertising measurement, if you allow it (see Section 8).</li>
                         <li><strong>Google Fonts and Google-hosted images:</strong> the icon font on our website comes from Google Fonts, but we serve it from our own servers, so Google does not receive your IP address when it loads. Some payment-logo images on our policy pages load from Google's servers (googleusercontent.com), which receive your IP address and browser information when they load.</li>
                     </ul>
                     <p>
@@ -214,10 +214,10 @@
                         Google Analytics sets cookies and receives your IP address, browser and device information, and approximate location derived from your IP address. Google processes this information under its own terms and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>.
                     </p>
                     <p>
-                        Google Analytics only loads if analytics and advertising measurement is on for you. The same choice controls both Google Analytics and Meta advertising measurement (see "Your choices" in Section 8).
+                        Google Analytics only loads if analytics and advertising measurement is on for you. The same choice controls Google Analytics and Meta and OpenAI advertising measurement (see "Your choices" in Section 8).
                     </p>
 
-                    <h2 id="advertising">8. Advertising Measurement (Meta)</h2>
+                    <h2 id="advertising">8. Advertising Measurement (Meta and OpenAI)</h2>
                     <p>
                         On our website we use the Meta Pixel and the Meta Conversions API to measure how our Instagram and Facebook ads perform and to show our ads to people more likely to be interested.
                         With your consent (or, where the law allows, unless you opt out), Meta receives limited website activity, such as pages and products viewed and checkout started, along with browser identifiers and the page you came from.
@@ -226,8 +226,11 @@
                         We never send payment card details. Meta uses this information under its own terms and privacy policy.
                         We also keep campaign tags (such as UTM parameters or a creator referral code) and Meta click identifiers with your order for our own reporting.
                     </p>
+                    <p>
+                        We also use the OpenAI measurement pixel to understand whether ChatGPT ads lead to orders. When measurement is on, OpenAI may receive browser and click identifiers and purchase details such as order value, currency, and products. OpenAI automatic advanced matching may detect supported customer information on our site, hash it in the browser, and send the hashed information to OpenAI to help match conversions. See <a href="https://openai.com/policies/privacy-policy/">OpenAI's privacy policy</a>.
+                    </p>
                     <p id="your-privacy-choices">
-                        <strong>Your choices:</strong> visitors in the European Economic Area, United Kingdom, and Switzerland are asked before Google Analytics or Meta advertising measurement starts. Elsewhere they are on by default and you can turn them off at any time.
+                        <strong>Your choices:</strong> visitors in the European Economic Area, United Kingdom, and Switzerland are asked before Google Analytics or Meta and OpenAI advertising measurement starts. Elsewhere they are on by default and you can turn them off at any time.
                         We honor the Global Privacy Control signal as a request to turn them off. <button type="button" onclick="window.SentimoTrack &amp;&amp; window.SentimoTrack.openPreferences()" style="color:#D42A62;text-decoration:underline;background:none;border:0;padding:0;font:inherit;cursor:pointer">Change your analytics and advertising measurement choice</button>.
                         You can also manage ad preferences in your Meta account settings.
                     </p>
@@ -291,7 +294,7 @@
                         <li><strong>Know and access</strong> the personal information we collect about you, including the categories, sources, purposes, and the categories of third parties we disclose it to, and get a copy of it.</li>
                         <li><strong>Correct</strong> inaccurate personal information.</li>
                         <li><strong>Delete</strong> personal information we collected from you.</li>
-                        <li><strong>Opt out of the "sale" or "sharing" of personal information and of "targeted advertising".</strong> We do not sell personal information for money. However, our use of the Meta Pixel and Meta Conversions API (Section 8) may be considered "sharing" for cross-context behavioral advertising, a "sale", or "targeted advertising" under some state laws. You can opt out with the <a href="#your-privacy-choices">analytics and advertising measurement choice</a> above, or by turning on Global Privacy Control, which we honor as an opt-out for that browser.</li>
+                        <li><strong>Opt out of the "sale" or "sharing" of personal information and of "targeted advertising".</strong> We do not sell personal information for money. However, our use of the Meta Pixel, Meta Conversions API, and OpenAI pixel (Section 8) may be considered "sharing" for cross-context behavioral advertising, a "sale", or "targeted advertising" under some state laws. You can opt out with the <a href="#your-privacy-choices">analytics and advertising measurement choice</a> above, or by turning on Global Privacy Control, which we honor as an opt-out for that browser.</li>
                         <li><strong>Appeal</strong> our decision on your request.</li>
                         <li><strong>Not be discriminated against</strong> for exercising these rights.</li>
                     </ul>
