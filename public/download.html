@@ -70,8 +70,8 @@
     </nav>
 
     <!-- ===================== DOWNLOAD CTA ===================== -->
-    <main id="main-content" tabindex="-1" class="flex-grow pt-32 pb-20">
-        <section class="relative overflow-hidden">
+    <main id="main-content" tabindex="-1" class="flex-grow pt-32 pb-8">
+        <section class="relative overflow-hidden pb-16">
             <div class="absolute left-1/2 top-16 h-72 w-72 -translate-x-1/2 rounded-full bg-accent-pink blur-3xl opacity-70 dark:bg-primary/10"></div>
 
             <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-[1fr_0.85fr]">
@@ -104,14 +104,13 @@
                 </div>
 
                 <div class="fade-in-up relative mx-auto w-full max-w-md" style="animation-delay: 0.15s;">
-                    <div class="rounded-[2rem] border border-primary/10 bg-surface-light p-2.5 shadow-2xl dark:border-gray-800 dark:bg-surface-dark">
-                        <img src="/assets/opt/printer-notes.webp" alt="Sentimo printer with printed notes" width="1600" height="1067" class="h-auto w-full rounded-[1.5rem] object-cover" />
-                    </div>
-                    <div class="absolute -bottom-6 left-1/2 w-[88%] -translate-x-1/2 rounded-2xl border border-primary/15 bg-accent-pink px-6 py-4 text-center shadow-soft dark:bg-primary/10">
-                        <p class="text-sm font-medium text-text-main-light dark:text-text-main-dark">
-                            Pair printers, send notes, and stay close from your phone.
-                        </p>
-                    </div>
+                    <figure class="m-0 rounded-[2rem] border border-primary/10 bg-surface-light p-2.5 shadow-2xl dark:border-gray-800 dark:bg-surface-dark">
+                        <img src="/assets/opt/printer-pair-notes.webp" srcset="/assets/opt/printer-pair-notes-600.webp 600w, /assets/opt/printer-pair-notes.webp 1000w" sizes="(min-width: 1024px) 28rem, 90vw" alt="A pink and a white Sentimo printer side by side, each printing an &ldquo;I love you&rdquo; note" width="1000" height="1000" class="h-auto w-full rounded-[1.5rem] object-cover" />
+                        <figcaption class="flex flex-col items-center gap-1.5 px-6 pb-3 pt-4 text-center">
+                            <span class="material-icons-round shrink-0 text-xl text-primary" aria-hidden="true">favorite</span>
+                            <span class="text-balance text-base font-semibold leading-snug text-text-main-light dark:text-text-main-dark">Pair printers, send notes, and stay close from your phone.</span>
+                        </figcaption>
+                    </figure>
                 </div>
             </div>
         </section>
