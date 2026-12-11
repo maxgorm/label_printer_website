@@ -188,6 +188,9 @@
       consent: true,
       fbp: cookie('_fbp') || undefined,
       fbc: fbc || undefined,
+      // The OpenAI SDK captures this on the landing page after measurement consent.
+      // Attach it to the checkout so a paid order can be investigated later.
+      openai_oppref: new URLSearchParams(window.location.search).get('oppref') || cookie('__oppref') || undefined,
       utm_source: saved.utm_source, utm_medium: saved.utm_medium, utm_campaign: saved.utm_campaign,
       utm_content: saved.utm_content, utm_term: saved.utm_term,
       ref: saved.ref,
@@ -203,6 +206,7 @@
     captureAttribution();
     loadPixel();
     loadOpenAI();
+    if (OPENAI_PIXEL_ID) window.oaiq('measure', 'page_viewed', { type: 'contents' });
     if (META_PIXEL_ID) send('PageView', {}, newEventId('pv'));
     var pending = queue; queue = [];
     pending.forEach(function (item) { track(item[0], item[1], item[2]); });

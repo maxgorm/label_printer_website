@@ -227,6 +227,7 @@ export default async function handler(req, res) {
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY.trim());
 
   try {
+    const attribution = attributionMetadata(req.body?.attribution, req);
     const sessionParams = {
       mode: 'payment',
       automatic_tax: { enabled: true },
@@ -266,8 +267,8 @@ export default async function handler(req, res) {
         ...paperMetadata,
         ...bookMetadata,
         ...bundleMetadata,
-        // Meta/UTM attribution, present only when the visitor consented to advertising measurement.
-        ...attributionMetadata(req.body?.attribution, req),
+        // Attribution is present only when the visitor consented to measurement.
+        ...attribution,
       },
       payment_intent_data: {
         metadata: {
@@ -275,6 +276,7 @@ export default async function handler(req, res) {
           ...(hasPaper ? { paper_summary: paperDescription } : {}),
           ...(hasBooks ? { memory_book_summary: bookDescription } : {}),
           ...(bundleCount ? { bundle_summary: bundleMetadata.bundle_summary } : {}),
+          ...(attribution.openai_oppref ? { openai_oppref: attribution.openai_oppref } : {}),
         },
       },
       success_url: `${getBaseUrl(req)}${PREORDER_CONFIG.success_url}`,

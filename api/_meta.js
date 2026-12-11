@@ -72,6 +72,12 @@ export function attributionMetadata(input, req) {
   const meta = { meta_consent: '1' };
   if (FBP_RE.test(input.fbp)) meta.meta_fbp = input.fbp;
   if (FBC_RE.test(input.fbc)) meta.meta_fbc = input.fbc;
+  // Preserve the opaque click reference exactly; never truncate or sanitize it into
+  // a different identifier. Stripe metadata values are limited to 500 characters.
+  if (typeof input.openai_oppref === 'string' && input.openai_oppref.length <= 500 &&
+      input.openai_oppref.length > 0 && !/[\u0000-\u001f\u007f]/.test(input.openai_oppref)) {
+    meta.openai_oppref = input.openai_oppref;
+  }
   for (const key of UTM_KEYS) {
     const value = clean(input[key], 100);
     if (value) meta[key] = value;
@@ -106,6 +112,7 @@ export function reportingAttribution(metadata = {}) {
   const out = {};
   for (const key of [...UTM_KEYS, 'referral_code', 'landing_path']) if (metadata[key]) out[key] = metadata[key];
   out.meta_click = Boolean(metadata.meta_fbc);
+  out.openai_click = Boolean(metadata.openai_oppref);
   out.consent = metadata.meta_consent === '1';
   return out;
 }

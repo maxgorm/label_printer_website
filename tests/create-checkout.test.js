@@ -56,6 +56,13 @@ test('checkout asks for an optional discovery source', async () => {
   assert.equal(params.get('custom_fields[0][dropdown][options][0][value]'), 'instagram');
 });
 
+test('checkout retains a consented OpenAI click reference on the session and payment', async () => {
+  const { requests } = await invoke({ product: 'single', colors: ['pink'], quantity: 1,
+    attribution: { consent: true, openai_oppref: 'opaque-click_123' } });
+  assert.equal(requests[0].params.get('metadata[openai_oppref]'), 'opaque-click_123');
+  assert.equal(requests[0].params.get('payment_intent_data[metadata][openai_oppref]'), 'opaque-click_123');
+});
+
 const variants = [
   ...config.available_colors.map(color => ({ product: 'single', colors: [color] })),
   ...config.available_colors.flatMap(first => config.available_colors.map(second => ({

@@ -80,6 +80,9 @@ test('attribution metadata requires consent and validates identifiers', () => {
   assert.equal(meta.referral_code, 'creator-1');
   assert.equal(meta.meta_src, undefined);
   assert.equal(meta.meta_ip, '198.51.100.7');
+  assert.equal(attributionMetadata({ consent: true, openai_oppref: 'opaque-click_123' }, {}).openai_oppref, 'opaque-click_123');
+  assert.equal(attributionMetadata({ consent: false, openai_oppref: 'opaque-click_123' }, {}).openai_oppref, undefined);
+  assert.equal(attributionMetadata({ consent: true, openai_oppref: 'a'.repeat(501) }, {}).openai_oppref, undefined);
 });
 
 test('buildUserData omits empty fields', () => {
