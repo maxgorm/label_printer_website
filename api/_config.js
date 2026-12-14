@@ -160,8 +160,7 @@ const PREORDER_CONFIG = {
   // listed here (or US) cannot check out. Keep in sync with public/assets/js/shipping.js.
   international_shipping_cents: {
     CA: 1499,
-    GB: 1999,
-    MX: 1999,
+    GB: 2499,
   },
   international_ship_label: '5-14 days',
   duties_message: 'Duties and taxes are the buyer’s responsibility.',

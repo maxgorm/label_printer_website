@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google Analytics: queued only. tracking.js loads gtag.js after consent. -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', 'G-XF7KSGXZVW');
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Request a Custom Order | Sentimo</title>
+    <meta name="description" content="Don’t see your country at checkout? Tell us what you’d like and where to send it, and we’ll email you a quote for the order and shipping." />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Request a Custom Order | Sentimo" />
+    <meta property="og:description" content="Don’t see your country at checkout? Tell us what you’d like and where to send it, and we’ll email you a quote for the order and shipping." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.sentimonotes.com/custom-order" />
+    <meta property="og:image" content="https://www.sentimonotes.com/assets/opt/og-image-v2.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <link rel="canonical" href="https://www.sentimonotes.com/custom-order" />
+
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" />
+
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261208-white" />
+    <link rel="stylesheet" href="/assets/css/tailwind-main.css?v=20261214-custom" />
+    <!-- Consent for Google Analytics. No ad pixels here: the form asks for a name and address. -->
+    <script defer data-no-pixel src="/assets/js/tracking.js?v=20261211-attribution"></script>
+</head>
+<body class="bg-background-light text-text-main-light font-sans antialiased flex flex-col min-h-screen">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- ===================== NAVIGATION ===================== -->
+    <nav class="fixed w-full z-50 bg-background-light/90 backdrop-blur-md border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <a href="/" class="flex items-center">
+                <img src="/assets/opt/sizes/sentimo-logo-364x84.webp" alt="Sentimo Logo" width="364" height="84" class="h-8 md:h-10 w-auto" />
+            </a>
+        </div>
+    </nav>
+
+    <main id="main-content" tabindex="-1" class="flex-grow pt-28 md:pt-32 pb-24 px-4 sm:px-6">
+        <div class="max-w-2xl mx-auto">
+
+            <!-- ===================== REQUEST FORM ===================== -->
+            <section id="custom-order-view">
+                <header class="text-center mb-8">
+                    <h1 class="text-3xl md:text-4xl font-bold mb-3">Request a custom order</h1>
+                    <p class="text-lg text-text-muted-light">
+                        Don&rsquo;t see your country at checkout? Tell us what you&rsquo;d like and where to send it. We&rsquo;ll email you a quote for the total order price and shipping.
+                    </p>
+                </header>
+
+                <form id="custom-order-form" class="bg-surface-light rounded-xl shadow-soft border border-gray-100 p-5 sm:p-8 space-y-10">
+
+                    <!-- Products (built by custom-order.js from the cart catalog) -->
+                    <section aria-labelledby="custom-products-title">
+                        <h2 id="custom-products-title" class="font-bold text-lg mb-1">What would you like?</h2>
+                        <p class="text-sm text-text-muted-light mb-4">Add products, then choose colors and quantities below. Prices are in US dollars.</p>
+                        <ul id="custom-products" class="grid sm:grid-cols-2 gap-3"></ul>
+
+                        <div class="mt-6 rounded-lg bg-background-light px-4 sm:px-5 py-4">
+                            <h3 class="font-bold">Your order</h3>
+                            <p id="custom-empty" class="mt-1 text-sm text-text-muted-light">No products added yet.</p>
+                            <ul id="custom-lines" class="hidden divide-y divide-gray-200"></ul>
+                            <div id="custom-total-row" class="hidden border-t border-gray-200 pt-3">
+                                <div class="flex justify-between font-bold"><span>Products subtotal</span><span id="custom-total"></span></div>
+                                <p class="mt-1 text-xs text-text-muted-light">Shipping is not included. We&rsquo;ll confirm it, and the total, in your quote.</p>
+                            </div>
+                            <p id="custom-status" class="sr-only" role="status"></p>
+                        </div>
+                    </section>
+
+                    <!-- Contact -->
+                    <section aria-labelledby="custom-contact-title">
+                        <h2 id="custom-contact-title" class="font-bold text-lg mb-4">Where should we send your quote?</h2>
+                        <div class="grid sm:grid-cols-2 gap-5">
+                            <div>
+                                <label for="custom-name" class="block font-bold mb-2">Full name <span class="text-primary">*</span></label>
+                                <input id="custom-name" name="name" type="text" maxlength="100" autocomplete="name" required
+                                    class="w-full rounded-lg border-gray-200 bg-background-light px-4 py-3 focus:border-primary focus:ring-primary" />
+                            </div>
+                            <div>
+                                <label for="custom-email" class="block font-bold mb-2">Email <span class="text-primary">*</span></label>
+                                <input id="custom-email" name="email" type="email" maxlength="254" autocomplete="email" required
+                                    class="w-full rounded-lg border-gray-200 bg-background-light px-4 py-3 focus:border-primary focus:ring-primary" />
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Address -->
+                    <section aria-labelledby="custom-address-title">
+                        <h2 id="custom-address-title" class="font-bold text-lg mb-4">Shipping address</h2>
+                        <div class="grid sm:grid-cols-2 gap-5">
+                            <div class="sm:col-span-2">
+                                <label for="custom-country" class="block font-bold mb-2">Country <span class="text-primary">*</span></label>
+                                <select id="custom-country" name="country" autocomplete="country" required
+                                    class="w-full rounded-lg border-gray-200 bg-background-light px-4 py-3 focus:border-primary focus:ring-primary">
+                                    <option value="">Choose your country</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="custom-line1" class="block font-bold mb-2">Street address <span class="text-primary">*</span></label>
+                                <input id="custom-line1" name="line1" type="text" maxlength="200" autocomplete="address-line1" required
+                                    class="w-full rounded-lg border-gray-200 bg-background-light px-4 py-3 focus:border-primary focus:ring-primary" />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="custom-line2" class="block font-bold mb-2">Apartment, suite, or unit <span class="font-normal text-sm text-text-muted-light">(optional)</span></label>
+                                <input id="custom-line2" name="line2" type="text" maxlength="200" autocomplete="address-line2"
+                                    class="w-full rounded-lg border-gray-200 bg-background-light px-4 py-3 focus:border-primary focus:ring-primary" />
+                            </div>
+                            <div>
+                                <label for="custom-city" class="block font-bold mb-2">City <span class="text-primary">*</span></label>
+                                <input id="custom-city" name="city" type="text" maxlength="100" autocomplete="address-level2" required
+                                    class="w-full rounded-lg border-gray-200 bg-background-light px-4 py-3 focus:border-primary focus:ring-primary" />
+                            </div>
+                            <div>
+                                <label for="custom-region" class="block font-bold mb-2">State or province <span class="font-normal text-sm text-text-muted-light">(if used)</span></label>
+                                <input id="custom-region" name="region" type="text" maxlength="100" autocomplete="address-level1"
+                                    class="w-full rounded-lg border-gray-200 bg-background-light px-4 py-3 focus:border-primary focus:ring-primary" />
+                            </div>
+                            <div>
+                                <label for="custom-postal-code" class="block font-bold mb-2">Postal code <span class="font-normal text-sm text-text-muted-light">(if used)</span></label>
+                                <input id="custom-postal-code" name="postal_code" type="text" maxlength="20" autocomplete="postal-code"
+                                    class="w-full rounded-lg border-gray-200 bg-background-light px-4 py-3 focus:border-primary focus:ring-primary" />
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Notes -->
+                    <div>
+                        <label for="custom-notes" class="block font-bold mb-2">Anything else? <span class="font-normal text-sm text-text-muted-light">(optional)</span></label>
+                        <textarea id="custom-notes" name="notes" rows="4" maxlength="2000" placeholder="For example, larger quantities or a date you need it by"
+                            class="w-full rounded-lg border-gray-200 bg-background-light px-4 py-3 focus:border-primary focus:ring-primary"></textarea>
+                    </div>
+
+                    <!-- Honeypot: hidden from people, filled by bots -->
+                    <div class="hidden" aria-hidden="true">
+                        <label for="custom-website">Website</label>
+                        <input id="custom-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+                    </div>
+
+                    <div>
+                        <p id="custom-error" class="hidden text-sm text-red-600 mb-4" role="alert"></p>
+                        <button id="custom-submit" type="submit"
+                            class="w-full inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover disabled:opacity-60 disabled:cursor-wait text-on-primary px-8 py-4 rounded-full font-semibold text-lg transition-all shadow-lg shadow-primary/30 hover:shadow-primary/50">Request a quote</button>
+                        <p class="text-xs text-text-muted-light text-center mt-4 leading-relaxed">
+                            This is not an order and you won&rsquo;t be charged. Import duties and taxes are the buyer&rsquo;s responsibility. See our <a href="/privacy.html" class="text-primary-ink hover:underline">Privacy Policy</a>.
+                        </p>
+                    </div>
+                </form>
+            </section>
+
+            <!-- ===================== SENT ===================== -->
+            <section id="custom-done-view" class="hidden text-center focus:outline-none" tabindex="-1">
+                <div class="w-20 h-20 bg-accent-pink rounded-full flex items-center justify-center mx-auto mb-6">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="#F53F7B" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </div>
+                <h1 class="text-3xl md:text-4xl font-bold mb-3">We got your request</h1>
+                <p class="text-lg text-text-muted-light mb-8">
+                    We&rsquo;ll email a quote for your order and shipping to <strong id="custom-done-email" class="break-words text-text-main-light"></strong>.
+                </p>
+                <a href="/" class="inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary px-8 py-3 rounded-full font-medium transition-all shadow-lg shadow-primary/30 hover:shadow-primary/50">Back to Sentimo</a>
+                <p class="text-sm text-text-muted-light mt-6">
+                    Questions? Contact us at <a href="mailto:support@sentimonotes.com" class="text-primary-ink hover:underline">support@sentimonotes.com</a>
+                </p>
+            </section>
+        </div>
+    </main>
+
+    <!-- ===================== FOOTER ===================== -->
+    <footer class="bg-surface-light border-t border-gray-200 py-6">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <p class="text-sm text-text-muted-light mb-4 md:mb-0">
+                    Sentimo&trade; is a trademark of Sentimo L.L.C.
+                </p>
+                <div class="flex items-center space-x-6 text-sm">
+                    <a class="text-gray-600 hover:text-primary-ink transition-colors" href="/terms.html">Terms</a>
+                    <a class="text-gray-600 hover:text-primary-ink transition-colors" href="/order-policy.html">Order Policy</a>
+                    <a class="text-gray-600 hover:text-primary-ink transition-colors" href="/privacy.html">Privacy</a>
+                    <a class="text-gray-600 hover:text-primary-ink transition-colors" href="/accessibility">Accessibility</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/assets/js/shipping-waitlist.js?v=20261214-custom"></script>
+    <script src="/assets/js/cart.js?v=20261214-custom"></script>
+    <script src="/assets/js/custom-order.js?v=20261214-custom"></script>
+</body>
+</html>

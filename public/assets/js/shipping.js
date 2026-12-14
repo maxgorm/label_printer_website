@@ -11,10 +11,9 @@
   const COUNTRIES = {
     US: { name: 'United States', cents: null },
     CA: { name: 'Canada', cents: 1499 },
-    MX: { name: 'Mexico', cents: 1999 },
-    GB: { name: 'United Kingdom', cents: 1999 },
+    GB: { name: 'United Kingdom', cents: 2499 },
   };
-  // Last dropdown option. It opens the mailing list dialog and is never a destination.
+  // Last dropdown option. It opens a dialog (custom order or mailing list) and is never a destination.
   const WAITLIST = 'waitlist';
   const STORAGE_KEY = 'sentimo-ship-country';
   const listeners = [];
@@ -60,7 +59,7 @@
       option.textContent = cents === null ? name : `${name} (${formatCents(cents)} shipping)`;
       select.appendChild(option);
     });
-    select.add(new Option('Not in these countries? Join our mailing list', WAITLIST));
+    select.add(new Option('Not in these countries? Custom order or mailing list', WAITLIST));
     select.value = country;
     select.addEventListener('change', () => {
       if (select.value === WAITLIST) {

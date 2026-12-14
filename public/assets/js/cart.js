@@ -5,7 +5,7 @@
  * only; the server sets the real prices (api/_config.js).
  *
  * window.SentimoCart: add(item), addSet({ printer, paper, books }), open(), close(),
- *   count(), items(), promo(), setPromo(code), onChange(fn), catalog, formatCents
+ *   count(), items(), addon(), promo(), setPromo(code), onChange(fn), catalog, formatCents
  */
 (function () {
   'use strict';
@@ -792,6 +792,7 @@
   }
 
   window.SentimoCart = {
+    addon: () => state.addon,
     catalog: CATALOG,
     formatCents,
     add,

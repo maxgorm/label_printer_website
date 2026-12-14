@@ -255,7 +255,7 @@ test('US is the default destination, with no phone collection or duties notice',
 
 test('each listed country is charged its flat rate, even on printer orders', async () => {
   const expected = {
-    CA: 1499, GB: 1999, MX: 1999,
+    CA: 1499, GB: 2499,
   };
   assert.deepEqual(config.international_shipping_cents, expected);
   for (const [country, cents] of Object.entries(expected)) {

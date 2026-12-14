@@ -53,10 +53,10 @@ test('shipping is $4.99 under $25 and free at $25 or more', () => {
 test('international shipping is a flat fee per country, never free', () => {
   assert.equal(shippingCentsFor(500, 'CA'), 1499);
   assert.equal(shippingCentsFor(9999, 'CA'), 1499);
-  assert.equal(shippingCentsFor(9999, 'GB'), 1999);
-  assert.equal(shippingCentsFor(9999, 'MX'), 1999);
+  assert.equal(shippingCentsFor(9999, 'GB'), 2499);
   assert.equal(normalizeShippingCountry(undefined), 'US');
-  assert.equal(normalizeShippingCountry(' mx '), 'MX');
+  assert.equal(normalizeShippingCountry(' gb '), 'GB');
+  assert.equal(normalizeShippingCountry('MX'), null);
   assert.equal(normalizeShippingCountry('DE'), null);
   assert.equal(normalizeShippingCountry('BR'), null);
 });

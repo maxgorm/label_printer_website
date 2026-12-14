@@ -1,19 +1,19 @@
 /**
  * Sentimo Shipping Waitlist
- * A dialog for shoppers in countries we don't ship to. It adds their email and
- * country to the Resend mailing list through /api/subscribe.
+ * A dialog for shoppers in countries we don't ship to. It links to the custom order form
+ * (/custom-order), or adds their email and country to the Resend mailing list through /api/subscribe.
  * Opened from the ship-to dropdowns (shipping.js) and any link to #shipping-waitlist.
  */
 (function () {
   'use strict';
 
   const HASH = '#shipping-waitlist';
-  // Every other country (ISO 3166-1 alpha-2). US, CA, GB and MX are left out because we ship there.
+  // Every other country (ISO 3166-1 alpha-2). US, CA and GB are left out because we ship there.
   const CODES = (
     'AF AL DZ AD AO AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR BN BG BF BI KH CM CV KY CF TD CL CN ' +
     'CO KM CG CD CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD ' +
     'GP GT GG GN GW GY HT HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR XK KW KG LA LV LB LS LR LY LI ' +
-    'LT LU MO MG MW MY MV ML MT MH MQ MR MU FM MD MC MN ME MA MZ MM NA NR NP NL NC NZ NI NE NG MK NO OM PK PW PS PA PG ' +
+    'LT LU MO MG MW MY MV ML MT MH MQ MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NC NZ NI NE NG MK NO OM PK PW PS PA PG ' +
     'PY PE PH PL PT QA RE RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA SS ES LK SD SR SE CH SY TW TJ ' +
     'TZ TH TL TG TO TT TN TR TM TC TV UG UA AE UY UZ VU VA VE VN VG YE ZM ZW'
   ).split(' ');
@@ -30,7 +30,9 @@
     dialog.innerHTML = `
       <button type="button" data-waitlist-close class="absolute right-3 top-3 px-2 text-2xl leading-none text-text-muted-light hover:text-primary-ink dark:text-text-muted-dark" aria-label="Close">&times;</button>
       <h3 id="ship-waitlist-title" class="pr-6 text-xl font-bold leading-tight">Not in these countries?</h3>
-      <p id="ship-waitlist-desc" class="mt-2 text-sm text-text-muted-light dark:text-text-muted-dark">We currently ship to the US, Canada, the UK, and Mexico. Join our mailing list and we’ll email you when shipping to your country is available.</p>
+      <p id="ship-waitlist-desc" class="mt-2 text-sm text-text-muted-light dark:text-text-muted-dark">We currently ship to the US, Canada, and the UK. You can still request a custom order, and we’ll email you a quote.</p>
+      <a data-waitlist-custom href="/custom-order" class="mt-4 inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 font-bold text-on-primary transition-colors hover:bg-primary-hover">Request a custom order</a>
+      <p data-waitlist-or class="mt-5 border-t border-gray-100 pt-4 text-sm text-text-muted-light dark:border-gray-700 dark:text-text-muted-dark">Or join our mailing list and we’ll email you when regular shipping to your country is available.</p>
       <form class="mt-4 space-y-3">
         <div>
           <label for="ship-waitlist-country" class="mb-1 block text-sm font-bold">Country</label>
@@ -43,7 +45,7 @@
           <input id="ship-waitlist-email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com" class="w-full rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-surface-light dark:bg-surface-dark px-3 py-2.5 text-base focus:border-primary focus:ring-primary" />
         </div>
         <p data-waitlist-error class="hidden text-sm text-red-500" role="alert"></p>
-        <button type="submit" class="inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 font-bold text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-50">Join our mailing list</button>
+        <button type="submit" class="inline-flex w-full items-center justify-center rounded-full border-2 border-primary px-6 py-2.5 font-bold text-primary-ink transition-colors hover:bg-accent-pink disabled:opacity-50 dark:text-primary dark:hover:bg-primary/10">Join our mailing list</button>
         <p class="text-center text-xs text-text-muted-light dark:text-text-muted-dark">You may also get occasional Sentimo updates. Unsubscribe anytime. See our <a href="/privacy.html" class="text-primary-ink hover:underline">Privacy Policy</a>.</p>
       </form>
       <div data-waitlist-done class="hidden">
@@ -94,7 +96,7 @@
       if (!response.ok) throw new Error(data.error || '');
       if (typeof window.gtag === 'function') window.gtag('event', 'shipping_waitlist_joined', { country });
       dialog.querySelector('form').classList.add('hidden');
-      dialog.querySelector('#ship-waitlist-desc').classList.add('hidden');
+      dialog.querySelectorAll('#ship-waitlist-desc, [data-waitlist-custom], [data-waitlist-or]').forEach((node) => node.classList.add('hidden'));
       dialog.querySelector('#ship-waitlist-title').textContent = 'You’re on the list';
       const done = dialog.querySelector('[data-waitlist-done]');
       done.classList.remove('hidden');
@@ -127,7 +129,7 @@
     history.replaceState(null, '', window.location.pathname + window.location.search);
   }
 
-  window.SentimoShippingWaitlist = { open };
+  window.SentimoShippingWaitlist = { open, codes: CODES };
   window.addEventListener('hashchange', openFromHash);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openFromHash);
   else openFromHash();
