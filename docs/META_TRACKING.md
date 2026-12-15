@@ -60,6 +60,10 @@ Stripe -> POST /api/webhook (signature verified) -> order saved -> CAPI Purchase
 - International checkout requires a phone number (Stripe `phone_number_collection`). US checkout has an optional "Phone number" custom field.
 - `checkoutPhone()` in `api/_meta.js` formats it with its country code. The CAPI Purchase sends it as a SHA-256 hash of the digits (`ph`), and only with consent. It also appears in the order notes.
 
+## External ID
+- `tracking.js` creates a random 64-hex-character ID per browser (`sentimo_xid` in localStorage), only when measurement is on, and deletes it on opt-out.
+- The Pixel gets it at `fbq('init', ...)`; checkout stores it as `meta_xid` in Stripe metadata and the CAPI Purchase sends the same string as `external_id`.
+
 ## Consent
 - EEA/UK/CH and unknown locations: banner, nothing loads until Accept.
 - Elsewhere: on by default; opt out via the Privacy page button; Global Privacy Control = opted out.

@@ -25,6 +25,7 @@
 
   var CONSENT_KEY = 'sentimo_consent_v2';
   var ATTR_KEY = 'sentimo_attr';
+  var XID_KEY = 'sentimo_xid';
   var OPT_IN_COUNTRIES = ('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE ' +
     'IS LI NO GB CH').split(' ');
 
@@ -33,6 +34,7 @@
   var pixelLoaded = false;
   var gaLoaded = false;
   var openaiLoaded = false;
+  var visitorId = '';
 
   function store(key, value) {
     try {
@@ -90,6 +92,22 @@
     });
   }
 
+  // ---------- Meta External ID ----------
+  // A random ID for this browser, sent to Meta by both the Pixel and the server so their
+  // events match. 64 hex characters, the shape of a SHA-256 hash, so it is passed on as is.
+  function externalId() {
+    if (visitorId) return visitorId;
+    var saved = read(XID_KEY) || '';
+    if (/^[0-9a-f]{64}$/.test(saved)) visitorId = saved;
+    else if (window.crypto && crypto.getRandomValues) {
+      visitorId = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(32)), function (byte) {
+        return (byte < 16 ? '0' : '') + byte.toString(16);
+      }).join('');
+      store(XID_KEY, visitorId);
+    }
+    return visitorId;
+  }
+
   // ---------- Meta Pixel ----------
   function loadPixel() {
     if (!META_PIXEL_ID || pixelLoaded) return;
@@ -103,7 +121,8 @@
     /* eslint-enable */
     // No automatic button-click / microdata events: only the events defined here.
     window.fbq('set', 'autoConfig', false, META_PIXEL_ID);
-    window.fbq('init', META_PIXEL_ID);
+    var id = externalId();
+    window.fbq('init', META_PIXEL_ID, id ? { external_id: id } : {});
   }
 
   function send(name, data, eventId) {
@@ -188,6 +207,7 @@
       consent: true,
       fbp: cookie('_fbp') || undefined,
       fbc: fbc || undefined,
+      external_id: externalId() || undefined,
       // The OpenAI SDK captures this on the landing page after measurement consent.
       // Attach it to the checkout so a paid order can be investigated later.
       openai_oppref: new URLSearchParams(window.location.search).get('oppref') || cookie('__oppref') || undefined,
@@ -215,6 +235,8 @@
     consent = 'denied';
     queue = [];
     store(ATTR_KEY, null);
+    store(XID_KEY, null);
+    visitorId = '';
     stopAnalytics();
     if (openaiLoaded) window.oaiq('consent', false);
     if (pixelLoaded) {

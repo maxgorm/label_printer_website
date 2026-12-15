@@ -65,6 +65,8 @@ export function buildUserData({ email, phone, name, address, attribution = {} })
     // Not hashed: Meta expects these in their original form.
     fbp: attribution.fbp || undefined,
     fbc: attribution.fbc || undefined,
+    // Already in hashed form; must match what the Pixel sends for this browser.
+    external_id: attribution.externalId || undefined,
     client_ip_address: attribution.ip || undefined,
     client_user_agent: attribution.ua || undefined,
   };
@@ -88,6 +90,7 @@ export function attributionMetadata(input, req) {
   const meta = { meta_consent: '1' };
   if (FBP_RE.test(input.fbp)) meta.meta_fbp = input.fbp;
   if (FBC_RE.test(input.fbc)) meta.meta_fbc = input.fbc;
+  if (/^[0-9a-f]{64}$/.test(input.external_id)) meta.meta_xid = input.external_id;
   // Preserve the opaque click reference exactly; never truncate or sanitize it into
   // a different identifier. Stripe metadata values are limited to 500 characters.
   if (typeof input.openai_oppref === 'string' && input.openai_oppref.length <= 500 &&
@@ -117,6 +120,7 @@ export function attributionFromMetadata(metadata = {}) {
     consent: metadata.meta_consent === '1',
     fbp: metadata.meta_fbp,
     fbc: metadata.meta_fbc,
+    externalId: metadata.meta_xid,
     ip: metadata.meta_ip,
     ua: metadata.meta_ua,
     src: metadata.meta_src,

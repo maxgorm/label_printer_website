@@ -130,3 +130,14 @@ test('the optional US phone field is formatted with its country code, and junk i
   const session = { ...paidSession, customer_details: { email: 'a@b.co' }, custom_fields: [{ key: 'phone', text: { value: '248-555-0123' } }] };
   assert.equal(buildPurchaseEvent(session).event.user_data.ph, sha256('12485550123'));
 });
+
+test('External ID reaches the CAPI Purchase unchanged, and only in the expected shape', () => {
+  const id = 'a1'.repeat(32);
+  assert.equal(attributionMetadata({ consent: true, external_id: id }, {}).meta_xid, id);
+  for (const bad of ['abc', id.toUpperCase(), `${id}0`, 42, undefined]) {
+    assert.equal(attributionMetadata({ consent: true, external_id: bad }, {}).meta_xid, undefined, String(bad));
+  }
+  assert.equal(attributionMetadata({ consent: false, external_id: id }, {}).meta_xid, undefined);
+  const session = { ...paidSession, metadata: { ...paidSession.metadata, meta_xid: id } };
+  assert.equal(buildPurchaseEvent(session).event.user_data.external_id, id);
+});
