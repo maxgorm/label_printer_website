@@ -6,7 +6,7 @@ import { describePaper, parsePaperMetadata, rollCountsFor } from './_paper.js';
 import { bookCountFor, describeBooks, parseBookMetadata } from './_books.js';
 import { addCounts, bundleCountFor, describeIncluded, includedInBundles, parseBundleContents } from './_bundle.js';
 import { colorCountsForPrinters, describePrinterLine, parsePrinterItems } from './_cart.js';
-import { buildPurchaseEvent, metaConfigured, reportingAttribution, sendCapiEvents } from './_meta.js';
+import { buildPurchaseEvent, checkoutPhone, metaConfigured, reportingAttribution, sendCapiEvents } from './_meta.js';
 
 // Disable body parsing so we can read the raw body for signature verification
 export const config = {
@@ -101,8 +101,8 @@ async function handleCheckoutCompleted(stripe, session) {
   const shipping = fullSession.shipping_details?.address || {};
   const customerEmail = fullSession.customer_details?.email;
   const customerName = fullSession.customer_details?.name || fullSession.shipping_details?.name || '';
-  // Collected only for international orders, for customs forms.
-  const customerPhone = fullSession.customer_details?.phone || '';
+  // Required for international orders (customs forms), optional for US orders.
+  const customerPhone = checkoutPhone(fullSession);
   const international = Boolean(shipping.country) && shipping.country !== 'US';
   const shipLabel = metadata.expected_ship ||
     (international ? PREORDER_CONFIG.international_ship_label : PREORDER_CONFIG.expected_ship_label);

@@ -56,6 +56,10 @@ Stripe -> POST /api/webhook (signature verified) -> order saved -> CAPI Purchase
 | InitiateCheckout | Pixel | Stripe session created successfully, id `checkout_<session>` | value (pre-discount merchandise), currency, content_ids, contents, num_items |
 | Purchase | CAPI + Pixel | Paid Stripe session, id `purchase_<session>` | value, currency, content_ids, contents, num_items, hashed user_data, fbp/fbc/ip/UA |
 
+## Phone number
+- International checkout requires a phone number (Stripe `phone_number_collection`). US checkout has an optional "Phone number" custom field.
+- `checkoutPhone()` in `api/_meta.js` formats it with its country code. The CAPI Purchase sends it as a SHA-256 hash of the digits (`ph`), and only with consent. It also appears in the order notes.
+
 ## Consent
 - EEA/UK/CH and unknown locations: banner, nothing loads until Accept.
 - Elsewhere: on by default; opt out via the Privacy page button; Global Privacy Control = opted out.

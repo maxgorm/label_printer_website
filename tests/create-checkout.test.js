@@ -45,6 +45,17 @@ async function invoke(body, method = 'POST') {
   }
 }
 
+test('US checkout has an optional phone field; international keeps the required one', async () => {
+  const base = { product: 'single', colors: ['pink'], quantity: 1 };
+  const us = (await invoke(base)).requests[0];
+  assert.equal(us.params.get('custom_fields[1][key]'), 'phone');
+  assert.equal(us.params.get('custom_fields[1][optional]'), 'true');
+  assert.equal(us.params.has('phone_number_collection[enabled]'), false);
+  const ca = (await invoke({ ...base, country: 'CA' })).requests[0];
+  assert.equal(ca.params.has('custom_fields[1][key]'), false);
+  assert.equal(ca.params.get('phone_number_collection[enabled]'), 'true');
+});
+
 test('checkout asks for an optional discovery source', async () => {
   const { res, requests } = await invoke({ product: 'single', colors: ['pink'], quantity: 1 });
   assert.equal(res.statusCode, 200);

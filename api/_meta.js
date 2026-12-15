@@ -34,6 +34,22 @@ function hashed(value, normalize = (v) => v) {
   return normalized ? sha256(normalized) : undefined;
 }
 
+/**
+ * The buyer's phone number as +<country code><number>, or '' if none was given.
+ * International checkouts require it through Stripe, which already formats it. US
+ * checkouts have an optional free-text field, so anything not a phone number is dropped.
+ */
+export function checkoutPhone(session) {
+  if (session.customer_details?.phone) return session.customer_details.phone;
+  const typed = String(session.custom_fields?.find((f) => f.key === 'phone')?.text?.value ?? '').trim();
+  const digits = typed.replace(/\D/g, '');
+  // US/Canada numbers, with or without the leading 1.
+  const local = /^1?([2-9]\d{2}[2-9]\d{6})$/.exec(digits);
+  if (local) return `+1${local[1]}`;
+  // Any other country only when typed with its own "+" code.
+  return typed.startsWith('+') && !digits.startsWith('1') && /^\d{8,15}$/.test(digits) ? `+${digits}` : '';
+}
+
 export function buildUserData({ email, phone, name, address, attribution = {} }) {
   const [first, ...rest] = String(name || '').trim().split(/\s+/);
   const country = address?.country;
@@ -212,7 +228,7 @@ export function buildPurchaseEvent(session) {
       event_source_url: attribution.src || 'https://sentimonotes.com/order-confirmed.html',
       user_data: buildUserData({
         email: session.customer_details?.email,
-        phone: session.customer_details?.phone,
+        phone: checkoutPhone(session),
         name: session.customer_details?.name,
         address,
         attribution,

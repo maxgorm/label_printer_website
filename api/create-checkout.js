@@ -292,9 +292,18 @@ export default async function handler(req, res) {
       },
     };
 
-    // Carriers need a phone number for international customs forms.
+    // Carriers need a phone number for international customs forms, so it is required there.
+    // Stripe's built-in phone field cannot be optional, so US orders get an optional text field.
     if (international) {
       sessionParams.phone_number_collection = { enabled: true };
+    } else {
+      sessionParams.custom_fields.push({
+        key: 'phone',
+        label: { type: 'custom', custom: 'Phone number' },
+        type: 'text',
+        optional: true,
+        text: { maximum_length: 25 },
+      });
     }
 
     // Collect shipping address if enabled. The address must be in the country

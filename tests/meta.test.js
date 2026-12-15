@@ -4,6 +4,7 @@ import {
   attributionMetadata,
   buildPurchaseEvent,
   buildUserData,
+  checkoutPhone,
   contentsFromMetadata,
   purchaseValueCents,
   sendCapiEvents,
@@ -117,4 +118,15 @@ test('CAPI does not retry permanent (4xx) failures', async () => {
   globalThis.fetch = async () => { count += 1; return new Response('{}', { status: 400 }); };
   assert.deepEqual(await sendCapiEvents([{}], { delayMs: 1 }), { ok: false, retryable: false });
   assert.equal(count, 1);
+});
+
+test('the optional US phone field is formatted with its country code, and junk is dropped', () => {
+  const typed = (value) => checkoutPhone({ custom_fields: [{ key: 'phone', text: { value } }] });
+  for (const value of ['(248) 555-0123', '248.555.0123', '1 248 555 0123', '+1 248-555-0123']) {
+    assert.equal(typed(value), '+12485550123', value);
+  }
+  assert.equal(typed('+44 20 7946 0958'), '+442079460958');
+  for (const value of ['', null, 'none', '555-0123', '1234567890', '+1 555']) assert.equal(typed(value), '', String(value));
+  const session = { ...paidSession, customer_details: { email: 'a@b.co' }, custom_fields: [{ key: 'phone', text: { value: '248-555-0123' } }] };
+  assert.equal(buildPurchaseEvent(session).event.user_data.ph, sha256('12485550123'));
 });
