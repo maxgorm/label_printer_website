@@ -67,17 +67,18 @@ export function makeHandler({fetcher = fetch, client = createClient, StripeClien
       }
       const groups = new Map();
       const deadline = AbortSignal.timeout(8000);
-      let total = 0, absent = 0;
+      let total = 0, absent = 0, shippedAbsent = 0;
       for (let offset = 0; ; offset += 500) {
         if (offset >= 100000) return res.status(503).json({error:'Too many orders for one map.'});
-        const {data,error} = await db.from('preorders').select('shipping_city,shipping_state,shipping_country,shipping_postal_code')
+        const {data,error} = await db.from('preorders').select('shipping_city,shipping_state,shipping_country,shipping_postal_code,fulfillment_status')
           .or('order_status.in.(paid,partially_refunded),fulfillment_status.in.(shipped,fulfilled)')
           .order('id').range(offset, offset+499).abortSignal(deadline);
         if (error || !Array.isArray(data)) throw Error('Could not read order destinations.');
         for (const row of data) {
           const country = clean(row.shipping_country, 120), city = clean(row.shipping_city, 120), region = clean(row.shipping_state, 120);
           total++;
-          if (!country) { absent++; continue; }
+          const shipped = ['shipped', 'fulfilled'].includes(row.fulfillment_status);
+          if (!country) { absent++; if (shipped) shippedAbsent++; continue; }
           // ZIP areas help with U.S. aliases and small places the city index misses.
           // Strip ZIP+4 and omit all non-U.S. postal codes before returning the groups.
           const postal = usCountry.test(country.toLowerCase().replace(/[^a-z]/g,''))
@@ -85,12 +86,12 @@ export function makeHandler({fetcher = fetch, client = createClient, StripeClien
           const values = [country,region,city,postal||''];
           const key = JSON.stringify(values.map(s => s.toLowerCase()));
           const existing = groups.get(key);
-          if (existing) existing.count++;
-          else groups.set(key, {country, region, city, ...(postal?{postal}:{}), count:1});
+          if (existing) { existing.count++; if (shipped) existing.shippedCount++; }
+          else groups.set(key, {country, region, city, ...(postal?{postal}:{}), count:1, shippedCount:shipped?1:0});
         }
         if (data.length < 500) break;
       }
-      return res.status(200).json({destinations:[...groups.values()], total, absent});
+      return res.status(200).json({destinations:[...groups.values()], total, absent, shippedAbsent});
     } catch {
       // Do not log Stripe objects, addresses, request IDs, or bearer tokens.
       return res.status(502).json({error:'Could not load information from the order source.'});
