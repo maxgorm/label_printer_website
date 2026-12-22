@@ -23,13 +23,13 @@ test('billing uses historical payment address and drops unrelated fields',async(
  assert.equal(partial.body.billing.line1,null);assert.equal(partial.body.billing.postal_code,'02108');
 });
 test('aggregates destinations and only selects coarse shipping fields',async()=>{
- const client=()=>({from:()=>({select:fields=>{assert.equal(fields,'shipping_city,shipping_state,shipping_country,shipping_postal_code');return {or:()=>({order:()=>({range:()=>({abortSignal:async()=>({data:[
- {shipping_city:'Ann Arbor',shipping_state:'MI',shipping_country:'US',shipping_line1:'never',shipping_postal_code:'48104-1234'},
- {shipping_city:'ann arbor',shipping_state:'mi',shipping_country:'us',shipping_postal_code:'48104'},
- {shipping_city:'Toronto',shipping_state:'ON',shipping_country:'CA',shipping_postal_code:'M5V 3A8'},
- {shipping_city:'Ann Arbor',shipping_state:'MI',shipping_country:null}
+ const client=()=>({from:()=>({select:fields=>{assert.equal(fields,'shipping_city,shipping_state,shipping_country,shipping_postal_code,fulfillment_status');return {or:()=>({order:()=>({range:()=>({abortSignal:async()=>({data:[
+ {shipping_city:'Ann Arbor',shipping_state:'MI',shipping_country:'US',shipping_line1:'never',shipping_postal_code:'48104-1234',fulfillment_status:'shipped'},
+ {shipping_city:'ann arbor',shipping_state:'mi',shipping_country:'us',shipping_postal_code:'48104',fulfillment_status:'pending'},
+ {shipping_city:'Toronto',shipping_state:'ON',shipping_country:'CA',shipping_postal_code:'M5V 3A8',fulfillment_status:'fulfilled'},
+ {shipping_city:'Ann Arbor',shipping_state:'MI',shipping_country:null,fulfillment_status:'shipped'}
  ]})})})})}}})});
  const fn=makeHandler({env,client,fetcher:async()=>Response.json('Member')});
  const res=await invoke(fn,{action:'destinations'});
- assert.deepEqual(res.body,{destinations:[{city:'Ann Arbor',region:'MI',country:'US',postal:'48104',count:2},{city:'Toronto',region:'ON',country:'CA',count:1}],total:4,absent:1});
+ assert.deepEqual(res.body,{destinations:[{city:'Ann Arbor',region:'MI',country:'US',postal:'48104',count:2,shippedCount:1},{city:'Toronto',region:'ON',country:'CA',count:1,shippedCount:1}],total:4,absent:1,shippedAbsent:1});
 });
