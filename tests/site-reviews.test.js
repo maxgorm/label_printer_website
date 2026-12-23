@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { applyReviews, checkReviews, PRODUCT_ID, toPublicReview } from '../scripts/reviews-html.js';
+import { applyReviews, checkReviews, keepPurchaseMonths, PRODUCT_ID, toPublicReview } from '../scripts/reviews-html.js';
 
 const read = async (path) => (await readFile(new URL(path, import.meta.url), 'utf8')).replace(/\r\n/g, '\n');
 const page = await read('../public/index.html');
@@ -48,6 +48,14 @@ test('visible reviews and JSON-LD come out the same', () => {
 
 test('an evening review keeps its US date', () => {
   assert.equal(toPublicReview(row()).date, '2026-11-30');
+});
+
+test('a purchase month is shown apart from the review date and survives a sync', () => {
+  const review = { ...toPublicReview(row()), purchased: '2026-10' };
+  const html = applyReviews(page, [review]);
+  assert.match(text(section(html)), /Verified purchase, October 2026 · Reviewed November 2026/);
+  assert.equal(product(html).review[0].datePublished, '2026-11-30');
+  assert.deepEqual(keepPurchaseMonths([toPublicReview(row())], [review]), [review]);
 });
 
 test('private fields never reach the page', () => {

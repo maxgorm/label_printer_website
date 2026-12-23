@@ -258,6 +258,8 @@ Reviews sent through `/reviews` land in the Supabase `reviews` table as `pending
 2. Run `npm run reviews:sync`. It copies approved reviews into `content/reviews.json` (public fields only, no email or order number) and rebuilds the homepage section and its Product JSON-LD. It needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`, and only reads.
 3. Check it with `npm run dev` and `npm test`, then commit and push to `main`.
 
+To show when someone bought, add `"purchased": "2026-10"` to their review in `content/reviews.json` and run `npm run reviews:build`; sync keeps it. `date` is always the day the review was written.
+
 Without Supabase keys, edit `content/reviews.json` by hand (copy the review word for word) and run `npm run reviews:build`. To take a review down, set it to `rejected` and sync again.
 
 The section shows no average, so the JSON-LD has no `aggregateRating`: Google only allows it when the average is visible on the page. Google also requires a clear disclosure when reviewers were offered a reward, as with the 15% code.

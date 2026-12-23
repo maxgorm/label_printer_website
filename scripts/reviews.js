@@ -7,7 +7,7 @@
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { createClient } from '@supabase/supabase-js';
-import { applyReviews, checkReviews, toPublicReview } from './reviews-html.js';
+import { applyReviews, checkReviews, keepPurchaseMonths, toPublicReview } from './reviews-html.js';
 
 const DATA = new URL('../content/reviews.json', import.meta.url);
 const PAGE = new URL('../public/index.html', import.meta.url);
@@ -35,7 +35,7 @@ async function fetchApproved() {
 
 try {
   if (process.argv.includes('--sync')) {
-    const fresh = checkReviews(await fetchApproved());
+    const fresh = checkReviews(keepPurchaseMonths(await fetchApproved(), JSON.parse(await readFile(DATA, 'utf8'))));
     await writeFile(DATA, `${JSON.stringify(fresh, null, 2)}\n`);
   }
   const reviews = JSON.parse(await readFile(DATA, 'utf8'));
