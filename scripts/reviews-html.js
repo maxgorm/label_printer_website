@@ -1,8 +1,9 @@
 /**
  * Turns the approved reviews in content/reviews.json into the homepage review section and the
- * matching Product JSON-LD (`review`). Both come from the same list, so what
+ * matching Product JSON-LD (`review` and `aggregateRating`). Both come from the same list, so what
  * visitors see and what Google reads cannot drift apart. Used by scripts/reviews.js and the tests.
- * There is no `aggregateRating`: Google only allows it when the average is visible on the page.
+ * Google rejects several reviews without `aggregateRating`, and only allows it when the average is
+ * visible on the page, so the average line and the markup must stay together.
  */
 import PREORDER_CONFIG from '../api/_config.js';
 
@@ -56,6 +57,10 @@ export function checkReviews(reviews) {
   return reviews;
 }
 
+/** Average to one decimal, exactly as shown on the page. */
+const averageRating = (reviews) =>
+  (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1);
+
 function stars(rating) {
   const icons = [1, 2, 3, 4, 5].map((n) =>
     `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"${n > rating ? ' class="opacity-25"' : ''}>${STAR}</svg>`).join('');
@@ -81,13 +86,14 @@ export function renderSection(reviews) {
   return `
     <section id="reviews" class="py-20" aria-labelledby="reviews-title">
         <div class="${single ? 'max-w-2xl' : 'max-w-4xl'} mx-auto px-6">
-            <div class="relative flex items-center justify-center gap-2 mb-10">
+            <div class="relative flex items-center justify-center gap-2">
                 <h2 id="reviews-title" class="text-3xl md:text-4xl font-bold">What customers say</h2>
                 <button type="button" class="peer flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-current text-sm font-bold leading-none text-text-muted-light dark:text-text-muted-dark hover:text-primary-ink" aria-label="About these reviews" aria-describedby="reviews-note" onkeydown="if(event.key==='Escape')this.blur()"><span aria-hidden="true">i</span></button>
                 <div class="invisible absolute left-1/2 top-full z-10 w-72 max-w-full -translate-x-1/2 pt-2 opacity-0 transition-opacity hover:visible hover:opacity-100 peer-hover:visible peer-hover:opacity-100 peer-focus:visible peer-focus:opacity-100">
                     <p id="reviews-note" role="tooltip" class="rounded-xl bg-text-main-light dark:bg-text-main-dark p-4 text-center text-sm text-white dark:text-text-main-light shadow-card">Reviewers get a ${PREORDER_CONFIG.review_promo.percent_off}% thank-you code whether their review is glowing or not.</p>
                 </div>
             </div>
+            <p class="mt-3 mb-10 text-center text-sm text-text-muted-light dark:text-text-muted-dark">Average rating: ${averageRating(reviews)} out of 5</p>
             <ul class="grid ${single ? '' : 'sm:grid-cols-2 '}gap-6">${reviews.map(card).join('')}
             </ul>
         </div>
@@ -98,6 +104,9 @@ export function renderSection(reviews) {
 export function structuredData(reviews) {
   if (!reviews.length) return {};
   return {
+    aggregateRating: {
+      '@type': 'AggregateRating', ratingValue: averageRating(reviews), reviewCount: reviews.length, bestRating: 5, worstRating: 1,
+    },
     review: reviews.map((review) => ({
       '@type': 'Review',
       author: { '@type': 'Person', name: review.display_name },

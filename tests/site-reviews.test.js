@@ -22,8 +22,8 @@ function assertVisibleMatchesJsonLd(html, reviews) {
   const data = product(html);
   const visible = text(section(html));
   assert.equal(data.review.length, reviews.length);
-  // Google only allows aggregateRating when the average is visible, and the page does not show one.
-  assert.equal(data.aggregateRating, undefined);
+  assert.equal(data.aggregateRating.reviewCount, reviews.length);
+  assert.ok(visible.includes(`Average rating: ${data.aggregateRating.ratingValue} out of 5`));
   assert.equal((section(html).match(/<li /g) || []).length, reviews.length);
   for (const review of data.review) {
     for (const value of [review.author.name, review.name, review.reviewBody]) assert.ok(visible.includes(value), value);
@@ -41,6 +41,7 @@ test('visible reviews and JSON-LD come out the same', () => {
   const reviews = [row(), row({ rating: 4, title: 'Second', body: 'Line one\nLine two' }), row({ rating: 4, verified_purchase: false })].map(toPublicReview);
   const html = applyReviews(page, reviews);
   assertVisibleMatchesJsonLd(html, reviews);
+  assert.equal(product(html).aggregateRating.ratingValue, '4.3');
   assert.equal(section(html).match(/Verified purchase/g).length, 2);
   assert.match(section(html), /Reviewers get a 15% thank-you code/);
   assert.equal(product(html).offers.length, product(page).offers.length);
