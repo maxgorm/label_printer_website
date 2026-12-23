@@ -24,7 +24,8 @@ export function toPublicReview(row) {
     title: row.title,
     body: row.body,
     display_name: row.display_name,
-    date: new Date(row.created_at).toISOString().slice(0, 10),
+    // US Eastern day (en-CA formats as YYYY-MM-DD), so an evening review is not dated tomorrow.
+    date: new Date(row.created_at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }),
     verified_purchase: row.verified_purchase === true,
   };
 }

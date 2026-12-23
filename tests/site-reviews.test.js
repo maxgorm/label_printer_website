@@ -47,6 +47,10 @@ test('visible reviews and JSON-LD come out the same, with the real average and t
   assert.equal(applyReviews(html, reviews), html);
 });
 
+test('an evening review keeps its US date', () => {
+  assert.equal(toPublicReview(row()).date, '2026-11-30');
+});
+
 test('private fields never reach the page', () => {
   const html = applyReviews(page, [toPublicReview(row())]);
   for (const secret of ['private@example.com', 'SN-999', 'secret-id']) assert.ok(!html.includes(secret));
