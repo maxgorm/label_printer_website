@@ -7,6 +7,7 @@ module.exports = {
     './public/{index,memory-book,custom-order,order-confirmed,order-policy,privacy,terms,reviews,accessibility}.html',
     './public/gifts/*.html',
     './public/assets/js/**/*.js',
+    './scripts/reviews-html.js',
   ],
   theme: {
     extend: {

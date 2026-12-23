@@ -250,6 +250,18 @@ The script is safe to run again. Add `--ends=2026-12-31T23:59:59-05:00` (your da
 
 **End the campaign:** set `ends_at` on `products.holiday` in `api/_config.js` and `HOLIDAY_ENDS_AT` in `public/assets/js/cart.js` to the same date, then deploy. Keep the `holiday` entry so existing orders and open checkouts still work.
 
+## Reviews
+
+Reviews sent through `/reviews` land in the Supabase `reviews` table as `pending`. Nothing is public until you approve it and publish.
+
+1. In Supabase open **Table Editor > reviews** and set `status` to `approved` (or `rejected`). Approve genuine reviews whatever their rating; reject only spam, abuse, private information or reviews that aren't about the printer. The published average covers approved reviews only, so rejecting low ratings would make it misleading.
+2. Run `npm run reviews:sync`. It copies approved reviews into `content/reviews.json` (public fields only, no email or order number) and rebuilds the homepage section and its Product JSON-LD. It needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`, and only reads.
+3. Check it with `npm run dev` and `npm test`, then commit and push to `main`.
+
+Without Supabase keys, edit `content/reviews.json` by hand (copy the review word for word) and run `npm run reviews:build`. To take a review down, set it to `rejected` and sync again.
+
+Keep the line about the 15% code in the section: Google requires incentivized reviews to be clearly disclosed.
+
 ## Shipping notifications
 
 1. Apply `migration_005` (adds `tracking_carrier`, `tracking_number`, `shipped_at`, `shipping_email_sent_at`).
