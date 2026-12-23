@@ -254,13 +254,13 @@ The script is safe to run again. Add `--ends=2026-12-31T23:59:59-05:00` (your da
 
 Reviews sent through `/reviews` land in the Supabase `reviews` table as `pending`. Nothing is public until you approve it and publish.
 
-1. In Supabase open **Table Editor > reviews** and set `status` to `approved` (or `rejected`). Approve genuine reviews whatever their rating; reject only spam, abuse, private information or reviews that aren't about the printer. The published average covers approved reviews only, so rejecting low ratings would make it misleading.
+1. In Supabase open **Table Editor > reviews** and set `status` to `approved` (or `rejected`). Approve genuine reviews whatever their rating; reject only spam, abuse, private information or reviews that aren't about the printer. Publishing only high ratings would mislead shoppers.
 2. Run `npm run reviews:sync`. It copies approved reviews into `content/reviews.json` (public fields only, no email or order number) and rebuilds the homepage section and its Product JSON-LD. It needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`, and only reads.
 3. Check it with `npm run dev` and `npm test`, then commit and push to `main`.
 
 Without Supabase keys, edit `content/reviews.json` by hand (copy the review word for word) and run `npm run reviews:build`. To take a review down, set it to `rejected` and sync again.
 
-Keep the line about the 15% code in the section: Google requires incentivized reviews to be clearly disclosed.
+The section shows no average, so the JSON-LD has no `aggregateRating`: Google only allows it when the average is visible on the page. Google also requires a clear disclosure when reviewers were offered a reward, as with the 15% code.
 
 ## Shipping notifications
 

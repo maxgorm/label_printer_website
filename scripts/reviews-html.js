@@ -1,9 +1,9 @@
 /**
  * Turns the approved reviews in content/reviews.json into the homepage review section and the
- * matching Product JSON-LD (`review` and `aggregateRating`). Both come from the same list, so what
+ * matching Product JSON-LD (`review`). Both come from the same list, so what
  * visitors see and what Google reads cannot drift apart. Used by scripts/reviews.js and the tests.
+ * There is no `aggregateRating`: Google only allows it when the average is visible on the page.
  */
-import PREORDER_CONFIG from '../api/_config.js';
 
 /** The only fields that may ever be published. No email, order number or database ID. */
 export const PUBLIC_FIELDS = ['rating', 'title', 'body', 'display_name', 'date', 'verified_purchase'];
@@ -46,23 +46,17 @@ export function checkReviews(reviews) {
   return reviews;
 }
 
-/** Average to one decimal, exactly as shown on the page. */
-export function summarize(reviews) {
-  const average = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
-  return { average: average.toFixed(1), count: reviews.length };
-}
-
-/** Pink stars laid over pale ones, clipped to the rating so 4.5 shows four and a half. */
-function stars(rating, size) {
-  const row = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" class="shrink-0" aria-hidden="true">${STAR}</svg>`.repeat(5);
-  return `<span class="relative inline-flex self-start text-primary" role="img" aria-label="${rating} out of 5 stars"><span class="flex opacity-25">${row}</span><span class="absolute inset-y-0 left-0 flex overflow-hidden" style="width:${Number(rating) * 20}%">${row}</span></span>`;
+function stars(rating) {
+  const icons = [1, 2, 3, 4, 5].map((n) =>
+    `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"${n > rating ? ' class="opacity-25"' : ''}>${STAR}</svg>`).join('');
+  return `<p class="flex items-center gap-2"><span class="inline-flex gap-0.5 text-primary" aria-hidden="true">${icons}</span><span class="text-sm font-bold"><span class="sr-only">Rated </span>${rating}/5</span></p>`;
 }
 
 function card(review) {
   const month = new Date(review.date).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   return `
                 <li class="flex flex-col bg-surface-light dark:bg-surface-dark rounded-2xl p-6 sm:p-8 border border-gray-100 dark:border-gray-800 shadow-card">
-                    ${stars(review.rating, 20)}
+                    ${stars(review.rating)}
                     <h3 class="mt-3 text-lg font-bold break-words">${escapeHtml(review.title)}</h3>
                     <p class="mt-2 leading-relaxed whitespace-pre-line break-words">${escapeHtml(review.body)}</p>
                     <p class="mt-auto pt-5 text-sm text-text-muted-light dark:text-text-muted-dark"><strong class="text-text-main-light dark:text-text-main-dark">${escapeHtml(review.display_name)}</strong>${review.verified_purchase ? ' &middot; Verified purchase' : ''} &middot; <time datetime="${review.date}">${month}</time></p>
@@ -71,15 +65,12 @@ function card(review) {
 
 export function renderSection(reviews) {
   if (!reviews.length) return '';
-  const { average, count } = summarize(reviews);
-  const single = count === 1;
+  const single = reviews.length === 1;
   return `
     <section id="reviews" class="py-20" aria-labelledby="reviews-title">
         <div class="${single ? 'max-w-2xl' : 'max-w-4xl'} mx-auto px-6">
             <div class="text-center mb-10">
                 <h2 id="reviews-title" class="text-3xl md:text-4xl font-bold">What customers say</h2>
-                <p class="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">${stars(average, 24)} <span><strong>${average}</strong> out of 5 &middot; ${count} ${single ? 'review' : 'reviews'}</span></p>
-                <p class="mt-3 text-sm text-text-muted-light dark:text-text-muted-dark">Reviewers were offered ${PREORDER_CONFIG.review_promo.percent_off}% off their next order as a thank-you, whatever rating they gave.</p>
             </div>
             <ul class="grid ${single ? '' : 'sm:grid-cols-2 '}gap-6">${reviews.map(card).join('')}
             </ul>
@@ -90,11 +81,7 @@ export function renderSection(reviews) {
 
 export function structuredData(reviews) {
   if (!reviews.length) return {};
-  const { average, count } = summarize(reviews);
   return {
-    aggregateRating: {
-      '@type': 'AggregateRating', ratingValue: average, reviewCount: count, bestRating: 5, worstRating: 1,
-    },
     review: reviews.map((review) => ({
       '@type': 'Review',
       author: { '@type': 'Person', name: review.display_name },
