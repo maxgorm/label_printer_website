@@ -262,7 +262,7 @@ To show when someone bought, add `"purchased": "2026-10"` to their review in `co
 
 Without Supabase keys, edit `content/reviews.json` by hand (copy the review word for word) and run `npm run reviews:build`. To take a review down, set it to `rejected` and sync again.
 
-The section shows no average, so the JSON-LD has no `aggregateRating`: Google only allows it when the average is visible on the page. Google also requires a clear disclosure when reviewers were offered a reward, as with the 15% code.
+The section shows no average, so the JSON-LD has no `aggregateRating`: Google only allows it when the average is visible on the page. The "i" button beside the heading says reviewers get a 15% code; update it if the offer changes.
 
 ## Shipping notifications
 

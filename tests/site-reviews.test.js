@@ -42,6 +42,7 @@ test('visible reviews and JSON-LD come out the same', () => {
   const html = applyReviews(page, reviews);
   assertVisibleMatchesJsonLd(html, reviews);
   assert.equal(section(html).match(/Verified purchase/g).length, 2);
+  assert.match(section(html), /Reviewers get a 15% thank-you code/);
   assert.equal(product(html).offers.length, product(page).offers.length);
   assert.equal(applyReviews(html, reviews), html);
 });
