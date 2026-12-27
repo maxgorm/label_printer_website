@@ -1,4 +1,4 @@
--- Apply in the Sentimo production database, after deploying api/inventory-alert.js.
+-- Apply in the Sentimo production database, after deploying api/bundle-availability.js.
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog;
 CREATE EXTENSION IF NOT EXISTS pg_net WITH SCHEMA extensions;
@@ -35,7 +35,7 @@ GRANT EXECUTE ON FUNCTION public.verify_inventory_alert_token(text) TO service_r
 
 SELECT cron.schedule('sentimo-inventory-alert', '0 * * * *', $job$
   SELECT net.http_post(
-    url := 'https://www.sentimonotes.com/api/inventory-alert',
+    url := 'https://www.sentimonotes.com/api/bundle-availability',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
       'x-inventory-alert-token', (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'sentimo_inventory_alert_token')
