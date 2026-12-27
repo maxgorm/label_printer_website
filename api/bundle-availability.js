@@ -1,3 +1,4 @@
+import inventoryAlert from './_inventory-alert.js';
 import PREORDER_CONFIG, { isProductOnSale } from './_config.js';
 import { bundleShortage, includedInBundles, readBundleStock } from './_bundle.js';
 
@@ -7,6 +8,7 @@ import { bundleShortage, includedInBundles, readBundleStock } from './_bundle.js
  * Display only: create-checkout checks stock again.
  */
 export default async function handler(req, res) {
+  if (req.method === 'POST') return inventoryAlert(req, res);
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
   res.setHeader('Cache-Control', 'no-store');
 
