@@ -41,9 +41,9 @@
 
 
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="/assets/css/styles.css?v=20261208-white" />
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261229-stock" />
     <!-- Tailwind (built by npm run build:css) -->
-    <link rel="stylesheet" href="/assets/css/tailwind-main.css?v=20261222-reviews2" />
+    <link rel="stylesheet" href="/assets/css/tailwind-main.css?v=20261229-stock" />
     <link rel="canonical" href="https://www.sentimonotes.com/" />
     <script type="application/ld+json">
 {
@@ -81,6 +81,7 @@
           "name": "1 Sentimo printer",
           "price": "34.99",
           "priceCurrency": "USD",
+          "priceValidUntil": "2026-12-31",
           "availability": "https://schema.org/InStock",
           "itemCondition": "https://schema.org/NewCondition",
           "url": "https://www.sentimonotes.com/#reserve",
@@ -111,6 +112,7 @@
           "name": "2 Sentimo printers",
           "price": "59.99",
           "priceCurrency": "USD",
+          "priceValidUntil": "2026-12-31",
           "availability": "https://schema.org/InStock",
           "itemCondition": "https://schema.org/NewCondition",
           "url": "https://www.sentimonotes.com/#reserve",
@@ -188,7 +190,7 @@
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <!-- ===================== ANNOUNCEMENT BANNER ===================== -->
-    <div id="announcement-banner" role="region" aria-label="Announcement" class="fixed top-0 z-[60] w-full bg-primary text-on-primary">
+    <div id="announcement-banner" data-hide-at="2027-01-01T00:00:00-05:00" role="region" aria-label="Announcement" class="fixed top-0 z-[60] w-full bg-primary text-on-primary">
         <div class="relative mx-auto max-w-7xl px-4 py-2 text-center text-xs font-medium leading-snug sm:px-6 sm:py-2.5 sm:text-sm">
             <p class="mx-auto px-10 sm:px-12">&#127876; Give the gift of connection this holiday season. Shop our <a href="#reserve" class="font-bold underline underline-offset-2 hover:no-underline">Holiday Bundle</a>!</p>
             <button type="button" data-close-banner class="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-white/80 transition-colors hover:text-on-primary sm:right-4" aria-label="Close banner">
@@ -196,6 +198,8 @@
             </button>
         </div>
     </div>
+    <!-- The holiday banner removes itself when the Holiday Bundle ends (HOLIDAY_ENDS_AT in cart.js). -->
+    <script>(function(){var e=document.getElementById('announcement-banner');if(Date.now()>=Date.parse(e.getAttribute('data-hide-at')))e.remove();})();</script>
 
     <!-- ===================== NAVIGATION ===================== -->
     <nav id="navbar" class="fixed w-full z-50 bg-background-light/90 dark:bg-background-dark/90 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 transition-all duration-300" style="top:0">
@@ -430,7 +434,7 @@
                     <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                         <span id="price-current" class="text-[2rem] lg:text-[2.75rem] font-extrabold leading-none tracking-tight text-primary">$59.99</span>
                         <span id="price-original" class="text-base sm:text-lg lg:text-xl font-medium text-text-muted-light line-through dark:text-text-muted-dark">$69.99</span>
-                        <span id="sale-badge" class="whitespace-nowrap rounded-full bg-primary/10 px-2.5 py-1 text-xs sm:px-3 sm:text-sm font-bold text-primary"><span id="price-save">Save $10</span><span id="sale-ends"></span></span>
+                        <span id="sale-badge" class="whitespace-nowrap rounded-full bg-primary/10 px-2.5 py-1 text-xs sm:px-3 sm:text-sm font-bold text-primary"><span id="price-save">Save $10</span><span id="sale-ends"> &middot; ends Dec 31</span></span>
                     </div>
 
                     <p class="mt-3 flex items-center gap-2 text-sm text-text-muted-light dark:text-text-muted-dark">
@@ -472,14 +476,17 @@
                                     <label data-color-option="pink" data-printer-index="0" class="color-option" title="Pink">
                                         <input class="sr-only color-radio" type="radio" name="printer-color-0" value="pink" data-printer-index="0" checked />
                                         <img src="/assets/cutouts/printer-pink.webp" alt="Pink" loading="lazy" class="h-full w-full object-contain" />
+                                        <span data-sold-out class="sold-out-tag hidden">Sold out</span>
                                     </label>
                                     <label data-color-option="white" data-printer-index="0" class="color-option" title="White">
                                         <input class="sr-only color-radio" type="radio" name="printer-color-0" value="white" data-printer-index="0" />
                                         <img src="/assets/cutouts/printer-white.webp" alt="White" loading="lazy" class="h-full w-full object-contain" />
+                                        <span data-sold-out class="sold-out-tag hidden">Sold out</span>
                                     </label>
                                     <label data-color-option="black" data-printer-index="0" class="color-option" title="Black">
                                         <input class="sr-only color-radio" type="radio" name="printer-color-0" value="black" data-printer-index="0" />
                                         <img src="/assets/cutouts/printer-black.webp" alt="Black" loading="lazy" class="h-full w-full object-contain" />
+                                        <span data-sold-out class="sold-out-tag hidden">Sold out</span>
                                     </label>
                                 </div>
                             </div>
@@ -489,18 +496,23 @@
                                     <label data-color-option="pink" data-printer-index="1" class="color-option" title="Pink">
                                         <input class="sr-only color-radio" type="radio" name="printer-color-1" value="pink" data-printer-index="1" />
                                         <img src="/assets/cutouts/printer-pink.webp" alt="Pink" loading="lazy" class="h-full w-full object-contain" />
+                                        <span data-sold-out class="sold-out-tag hidden">Sold out</span>
                                     </label>
                                     <label data-color-option="white" data-printer-index="1" class="color-option" title="White">
                                         <input class="sr-only color-radio" type="radio" name="printer-color-1" value="white" data-printer-index="1" checked />
                                         <img src="/assets/cutouts/printer-white.webp" alt="White" loading="lazy" class="h-full w-full object-contain" />
+                                        <span data-sold-out class="sold-out-tag hidden">Sold out</span>
                                     </label>
                                     <label data-color-option="black" data-printer-index="1" class="color-option" title="Black">
                                         <input class="sr-only color-radio" type="radio" name="printer-color-1" value="black" data-printer-index="1" />
                                         <img src="/assets/cutouts/printer-black.webp" alt="Black" loading="lazy" class="h-full w-full object-contain" />
+                                        <span data-sold-out class="sold-out-tag hidden">Sold out</span>
                                     </label>
                                 </div>
                             </div>
                         </div>
+                        <!-- preorder.js says here which colors are out of stock and which can still be ordered. -->
+                        <p id="color-stock-note" class="stock-note mt-3 hidden" role="status"></p>
                     </fieldset>
 
                     <!-- Holiday Bundle upgrade (duo only). preorder.js shows this card and, on desktop,
@@ -536,7 +548,7 @@
                                 </span>
                             </label>
                             <p id="bundle-promo" class="mx-4 mb-4 hidden rounded-xl bg-green-50 px-3 py-2 text-sm font-medium text-green-800 dark:bg-green-900/20 dark:text-green-300" aria-live="polite"></p>
-                            <p id="bundle-status" class="mx-4 mb-4 hidden text-sm font-medium" role="status"></p>
+                            <p id="bundle-status" class="stock-note mx-4 mb-4 hidden" role="status"></p>
                         </div>
                     </div>
 
@@ -1186,8 +1198,8 @@
         <div class="relative w-full max-w-[28rem] max-h-[92vh] overflow-y-auto rounded-2xl border border-gray-100 dark:border-gray-700 bg-surface-light dark:bg-surface-dark p-5 sm:p-6 text-center shadow-2xl">
             <button id="paper-addon-close" type="button" class="absolute right-3 top-3 text-2xl leading-none text-text-muted-light hover:text-primary-ink dark:text-text-muted-dark" aria-label="Close and go back to my cart">&times;</button>
             <span class="inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-green-700">Bundle deal &middot; 1 per order</span>
-            <h3 id="paper-addon-title" class="mt-3 text-[1.375rem] sm:text-2xl font-bold leading-tight">Add paper rolls from just <span class="text-primary">$4.99</span></h3>
-            <p id="paper-addon-desc" class="mt-1 text-sm text-text-muted-light dark:text-text-muted-dark">Pick one pack and save up to $3.00 when you add it to your printer order. Sticker paper; each roll prints about 50&ndash;60 photos or 80&ndash;100 notes.</p>
+            <h3 id="paper-addon-title" class="mt-3 text-[1.375rem] sm:text-2xl font-bold leading-tight">Add paper rolls from just <span data-addon-from class="text-primary">$4.99</span></h3>
+            <p id="paper-addon-desc" class="mt-1 text-sm text-text-muted-light dark:text-text-muted-dark">Pick one pack and save up to <span data-addon-save>$3.00</span> when you add it to your printer order. Sticker paper; each roll prints about 50&ndash;60 photos or 80&ndash;100 notes.</p>
             <div class="mt-4 grid grid-cols-2 gap-3 text-center">
                 <div class="flex flex-col items-center rounded-xl border-2 border-gray-200 dark:border-gray-700 p-2.5 sm:p-3">
                     <span class="flex h-16 w-full items-center justify-center"><img src="/assets/cutouts/paper-classic.webp" alt="Three rolls of white thermal paper" loading="lazy" class="h-16 w-16 object-contain" /></span>
@@ -1219,8 +1231,8 @@
     <script src="/assets/js/main.js?v=20261209-scroll"></script>
     <script src="/assets/js/shipping-waitlist.js?v=20261214-custom"></script>
     <script src="/assets/js/shipping.js?v=20261214-custom"></script>
-    <script src="/assets/js/cart.js?v=20261214-custom"></script>
-    <script src="/assets/js/preorder.js?v=20261129-holiday"></script>
+    <script src="/assets/js/cart.js?v=20261229-stock"></script>
+    <script src="/assets/js/preorder.js?v=20261229-stock"></script>
 
     <!-- Carousel Script -->
     <script>

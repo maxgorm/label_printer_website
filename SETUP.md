@@ -157,12 +157,12 @@ stripe listen --forward-to localhost:3000/api/webhook
 All configurable values live in **`api/_config.js`**:
 
 ```js
-sale_ends_at: '2026-12-01T00:00:00-05:00', // when prices change from unit_ to next_
-products.single.unit_price_cents: 2999,    // until sale_ends_at (regular_price_cents: 4999)
-products.single.next_price_cents: 3499,    // from sale_ends_at (next_regular_price_cents: 3999)
-products.duo.unit_price_cents: 4999,       // until sale_ends_at (regular_price_cents: 6999)
-products.duo.next_price_cents: 5999,       // from sale_ends_at (next_regular_price_cents: 6999)
-products.holiday.unit_price_cents: 6999,   // complete Holiday Bundle until sale_ends_at (next_price_cents: 7999; ends_at)
+sale_ends_at: '2027-01-01T00:00:00-05:00', // when prices change from unit_ to next_ (last sale day: Dec 31)
+products.single.unit_price_cents: 3499,    // until sale_ends_at (regular_price_cents: 3999)
+products.single.next_price_cents: 3999,    // from sale_ends_at
+products.duo.unit_price_cents: 5999,       // until sale_ends_at (regular_price_cents: 6999)
+products.duo.next_price_cents: 6999,       // from sale_ends_at
+products.holiday.unit_price_cents: 7999,   // complete Holiday Bundle, on sale until its ends_at
 paper_bundles.*.price_cents: 699 / 999,    // Classic / Dreamy (in cents)
 paper_bundles.*.addon_price_cents: 499 / 699, // add-on price, 1 per order, printer orders only
 shipping_flat_cents: 499,               // under the free-shipping threshold
@@ -235,9 +235,9 @@ Paper orders ship with the printers (Fall 2026). Each order shows `paper_bundles
 
 ## Holiday Bundle and HOLIDAY10
 
-The Holiday Bundle is an optional +$20.00 upgrade to the duo. It adds a Classic Pack, a Dreamy Pack, and 2 Memory Books. In the cart and at checkout it is one package ($69.99 until `sale_ends_at`, then $79.99) (product key `holiday`) that **replaces** the duo line. `api/_bundle.js` holds its contents, stock checks, and Stripe helpers.
+The Holiday Bundle is an optional +$20.00 upgrade to the duo. It adds a Classic Pack, a Dreamy Pack, and 2 Memory Books. In the cart and at checkout it is one package ($79.99, product key `holiday`) that **replaces** the duo line. `api/_bundle.js` holds its contents, stock checks, and Stripe helpers.
 
-**Preview December:** `npm run dev:december` runs the site and API as if it were noon on December 1.
+**It ends by itself** at midnight Eastern after December 31, 2026: the card, the HOLIDAY10 banners, and the campaign link stop working, and checkout refuses it. Nothing was deleted. Preview January with `npm run dev -- --now=2027-01-01T12:00:00-05:00`.
 
 **Stripe setup:** the bundle uses one Stripe product with a fixed ID (`sentimo_holiday_bundle`). The HOLIDAY10 coupon is 10% off that product only, so Stripe refuses the code on other carts and never discounts extras. To create them:
 
@@ -248,7 +248,14 @@ The script is safe to run again. Add `--ends=2026-12-31T23:59:59-05:00` (your da
 
 **Campaign link:** `https://www.sentimonotes.com/?bundle=holiday&promo=HOLIDAY10&utm_source=instagram#reserve`. It preselects the upgrade, and the cart shows the discount with a Remove button. Without `promo=`, shoppers can type the code at Stripe. If the site cannot apply a requested code, checkout stops, removes the code, and shows the new total. Stripe accepts one code per order, so codes cannot stack.
 
-**End the campaign:** set `ends_at` on `products.holiday` in `api/_config.js` and `HOLIDAY_ENDS_AT` in `public/assets/js/cart.js` to the same date, then deploy. Keep the `holiday` entry so existing orders and open checkouts still work.
+**Bring the bundle back** (for example for Valentine's Day):
+
+1. Set a new end date in `ends_at` on `products.holiday` in `api/_config.js` and in `HOLIDAY_ENDS_AT` in `public/assets/js/cart.js`. The price is already the duo's regular price + $20.00 ($89.99).
+2. Rename it where shoppers see it: search for "Holiday Bundle" and "holiday offer" in `public/` and `api/`, and replace the photos in `public/assets/opt/bundle/`. Keep the key `holiday` and the Stripe product ID, because paid orders use them.
+3. Update the announcement banner text and its `data-hide-at` date in `public/index.html` and `public/memory-book.html`.
+4. For a new code, change `code` and `coupon_id` in `holiday_promo` and `promo.code` in `cart.js`. Run `npm run setup:holiday` either way, so Stripe gets the new name and photo.
+
+Always keep the `holiday` entry, even while the bundle is off: existing orders and open checkouts need it.
 
 ## Reviews
 

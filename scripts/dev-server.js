@@ -2,6 +2,7 @@
  * Local dev server: serves public/ and runs api/*.js the way Vercel does,
  * so checkout works on localhost without the Vercel CLI.
  * `--now=2026-12-01T12:00:00-05:00` previews the site (pages and API) as if it were that moment.
+ * `--sold-out=black,classic,books` previews out-of-stock products (printer colors, paper packs, or books).
  * Secrets come from .env.local (git-ignored). Use a Stripe TEST key (sk_test_...).
  */
 import { createServer } from 'node:http';
@@ -41,6 +42,17 @@ const shiftClock = (offset) => {
 };
 if (clockShift) shiftClock(clockShift);
 
+// Stock preview: answers the site's stock lookup only. Checkout still checks the real stock.
+const soldOutArg = process.argv.find((arg) => arg.startsWith('--sold-out='))?.slice('--sold-out='.length);
+const soldOut = soldOutArg ? soldOutArg.split(',') : null;
+function previewStock(stock) {
+  Object.keys(stock.printers).forEach((color) => { if (soldOut.includes(color)) stock.printers[color] = 0; });
+  Object.keys(stock.paper).forEach((pack) => { if (soldOut.includes(pack)) stock.paper[pack] = false; });
+  if (soldOut.includes('books')) stock.books = 0;
+  if (!stock.books || Object.values(stock.paper).includes(false)) stock.available = false;
+  return stock;
+}
+
 async function runApi(name, req, res) {
   const file = join(ROOT, 'api', `${name}.js`);
   if (!/^[a-z-]+$/.test(name)) return notFound(res);
@@ -55,7 +67,7 @@ async function runApi(name, req, res) {
   res.status = (code) => { res.statusCode = code; return res; };
   res.json = (value) => {
     if (!res.getHeader('content-type')) res.setHeader('content-type', 'application/json');
-    res.end(JSON.stringify(value));
+    res.end(JSON.stringify(soldOut && name === 'bundle-availability' && value.printers ? previewStock(value) : value));
     return res;
   };
   res.send = (value) => { res.end(value); return res; };

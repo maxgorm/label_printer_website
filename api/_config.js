@@ -8,45 +8,44 @@
 const PREORDER_CONFIG = {
   // Products and pricing (in cents for Stripe). The duo is the default offer.
   // `unit_price_cents` (compared with `regular_price_cents`) is charged until `sale_ends_at`.
-  // From that moment `next_price_cents` (compared with `next_regular_price_cents`) is charged.
+  // From that moment `next_price_cents` is charged, which is the regular price.
   // Keep the date and prices in sync with public/assets/js/cart.js.
-  sale_ends_at: '2026-12-01T00:00:00-05:00', // midnight US Eastern, Dec 1
+  sale_ends_at: '2027-01-01T00:00:00-05:00', // the sale's last day is Dec 31, US Eastern
   products: {
     single: {
       name: 'Sentimo Single Printer',
       slug: 'sentimo-single',
       description: 'Sentimo — 1 Printer + Starter Kit.',
-      unit_price_cents: 2999,
-      regular_price_cents: 4999,
-      next_price_cents: 3499,
-      next_regular_price_cents: 3999,
+      unit_price_cents: 3499,
+      regular_price_cents: 3999,
+      next_price_cents: 3999,
       printer_count: 1,
     },
     duo: {
       name: 'Sentimo 2-Pack',
       slug: 'sentimo-2-pack',
       description: 'Sentimo — 2 Printers + Starter Kit.',
-      unit_price_cents: 4999,
+      unit_price_cents: 5999,
       regular_price_cents: 6999,
-      next_price_cents: 5999,
-      next_regular_price_cents: 6999,
+      next_price_cents: 6999,
       printer_count: 2,
     },
     // The Holiday Bundle: shown as a +$20.00 upgrade to the duo, but bought as one complete
     // package that replaces the duo line. `includes` is what one bundle adds to its two
     // printers; those accessories use the normal paper and notebook stock.
-    // Its price changes with the duo's, so the upgrade is always +$20.00. Set `ends_at` (an ISO date with a timezone) to
-    // retire it, but keep this entry so paid orders and open checkouts still record.
+    // Its price changes with the duo's, so the upgrade is always +$20.00. From `ends_at` it can
+    // no longer be bought. Keep this entry: paid orders and open checkouts still need it, and
+    // the offer can come back ("Bring the bundle back" in SETUP.md).
     // Keep in sync with public/assets/js/cart.js.
     holiday: {
       name: 'Sentimo Holiday Bundle',
       slug: 'sentimo-holiday-bundle',
       description: '2 Sentimo printers + starter kits, Classic Pack (3 white rolls), Dreamy Pack (5 assorted rolls), and 2 Memory Books.',
-      unit_price_cents: 6999,
-      next_price_cents: 7999,
+      unit_price_cents: 7999,
+      next_price_cents: 8999,
       printer_count: 2,
       includes: { paper: { classic: 1, dreamy: 1 }, books: { duo: 1 } },
-      ends_at: null,
+      ends_at: '2027-01-01T00:00:00-05:00', // the last day is Dec 31, US Eastern
       // Fixed ID, so test and live mode match. HOLIDAY10 is limited to this Stripe product.
       stripe_product_id: 'sentimo_holiday_bundle',
       image: 'https://www.sentimonotes.com/assets/opt/bundle/holiday-bundle.jpg',

@@ -1,3 +1,4 @@
+import { createClient } from '@supabase/supabase-js';
 import PREORDER_CONFIG, { isProductOnSale } from './_config.js';
 import { normalizePaperAddon, normalizePaperItems } from './_paper.js';
 import { normalizeBookItems } from './_books.js';
@@ -68,7 +69,7 @@ export function normalizeCart(body = {}) {
     const product = Object.hasOwn(PRODUCTS, line?.product) ? PRODUCTS[line.product] : null;
     if (!product) return { error: 'Invalid product selection' };
     if (!isProductOnSale(product)) {
-      return { error: 'The Holiday Bundle is not available right now. Please remove it from your cart.' };
+      return { error: 'The Holiday Bundle has ended. Please remove it from your cart. Our printers, paper, and Memory Books are still available.' };
     }
     const { colors } = line;
     if (!Array.isArray(colors) || colors.length !== product.printer_count || colors.some((c) => !COLORS.includes(c))) {
@@ -142,4 +143,30 @@ export function colorCountsForPrinters(printers) {
     for (const color of colors) counts[color] = (counts[color] || 0) + quantity;
   }
   return counts;
+}
+
+/**
+ * Block checkout when a printer color has run out. Like the paper and book checks, it is skipped
+ * without Supabase and allows the sale when the lookup fails.
+ * Returns a message for the shopper, or null.
+ */
+export async function findPrinterStockShortage(colorCounts) {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  try {
+    const supabase = createClient(process.env.SUPABASE_URL.trim(), process.env.SUPABASE_SERVICE_ROLE_KEY.trim());
+    const { data, error } = await supabase.from('inventory_stock').select('color, available_to_sell');
+    if (error) throw error;
+    const available = Object.fromEntries((data || []).map((row) => [row.color, row.available_to_sell]));
+    for (const [color, needed] of Object.entries(colorCounts)) {
+      const left = available[color] ?? 0;
+      const label = PREORDER_CONFIG.color_labels[color];
+      if (left <= 0) return `${label} printers are out of stock right now. Please choose another color.`;
+      if (left < needed) {
+        return `We don’t have enough ${label.toLowerCase()} printers for this order. Please choose a smaller quantity or another color.`;
+      }
+    }
+  } catch (err) {
+    console.error('Printer stock check failed; allowing checkout:', err.message || err);
+  }
+  return null;
 }

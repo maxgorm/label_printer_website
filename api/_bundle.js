@@ -61,7 +61,7 @@ export function describeIncluded({ paper, books }) {
 
 // ===================== STOCK =====================
 /**
- * Sellable stock for every bundle component: { printers, rolls, books }. Null without Supabase
+ * Sellable stock for every product (also what the site shows as out of stock): { printers, rolls, books }. Null without Supabase
  * or when a lookup fails, so (like the paper and book checks) an outage never blocks sales.
  */
 export async function readBundleStock() {
@@ -78,7 +78,7 @@ export async function readBundleStock() {
     const byColor = ({ data }) => Object.fromEntries((data || []).map((row) => [row.color, row.available_to_sell]));
     return { printers: byColor(printers), rolls: byColor(rolls), books: books.data?.available_to_sell ?? 0 };
   } catch (err) {
-    console.error('Holiday Bundle stock check failed; allowing checkout:', err.message || err);
+    console.error('Stock check failed; treating everything as in stock:', err.message || err);
     return null;
   }
 }

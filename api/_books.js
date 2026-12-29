@@ -80,7 +80,7 @@ export async function findBookStockShortage(books) {
     const { data, error } = await supabase.from('book_stock').select('available_to_sell').maybeSingle();
     if (error) throw error;
     if ((data?.available_to_sell ?? 0) < books) {
-      return 'Sorry, there are not enough Memory Books in stock for that selection. Please choose fewer books or remove them from your cart.';
+      return 'We don’t have enough Memory Books in stock right now. Please choose fewer books or remove them from your cart.';
     }
   } catch (err) {
     console.error('Memory Book stock check failed; allowing checkout:', err.message || err);

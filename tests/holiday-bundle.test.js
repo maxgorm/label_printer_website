@@ -8,12 +8,13 @@ import PREORDER_CONFIG from '../api/_config.js';
 import { contentsFromMetadata } from '../api/_meta.js';
 import { parseBundleContents } from '../api/_bundle.js';
 
-// The Holiday Bundle: a $20.00 duo upgrade sold as one $79.99 package from December 1, plus
+// The Holiday Bundle: a $20.00 duo upgrade sold as one $79.99 package through December 31, plus
 // HOLIDAY10. Stripe, Supabase, and Resend are faked; nothing leaves the process.
 const DECEMBER = new Date('2026-12-05T12:00:00-05:00').getTime();
 before(() => mock.timers.enable({ apis: ['Date'], now: DECEMBER }));
 after(() => mock.timers.reset());
 
+const ENDS_AT = PREORDER_CONFIG.products.holiday.ends_at;
 const COLORS = ['pink', 'white', 'black'];
 const bundle = (colors = ['pink', 'white'], quantity = 1) => ({ type: 'printer', product: 'holiday', colors, quantity });
 const goodPromotion = {
@@ -104,35 +105,31 @@ async function checkout(body, { promotions = [goodPromotion], onSession } = {}) 
 }
 
 // ===================== pricing =====================
-test('the bundle costs the December duo price plus $20, saving $4.97 and $14.97', () => {
+test('the bundle costs the duo price plus $20, saving $4.97 and $14.97', () => {
   const { products, paper_bundles: paper, memory_books: books } = PREORDER_CONFIG;
   const accessories = paper.classic.price_cents + paper.dreamy.price_cents + books.duo.price_cents;
-  const total = products.holiday.next_price_cents;
-  assert.equal(total - products.duo.next_price_cents, 2000);
-  assert.equal(products.holiday.unit_price_cents - products.duo.unit_price_cents, 2000);
+  const total = products.holiday.unit_price_cents;
+  assert.equal(total - products.duo.unit_price_cents, 2000);
+  assert.equal(products.holiday.next_price_cents - products.duo.next_price_cents, 2000);
   assert.equal(accessories, 2497);
   assert.equal(accessories - 2000, 497);
-  assert.equal(products.duo.next_regular_price_cents + accessories - total, 1497);
+  assert.equal(products.duo.regular_price_cents + accessories - total, 1497);
   assert.equal(total - Math.round(total / 10), 7199);
 });
 
-test('the bundle is $69.99 until December 1, then $79.99, and cannot be bought after its end date', async () => {
-  const holiday = PREORDER_CONFIG.products.holiday;
+test('the bundle is $79.99 through December 31 and cannot be bought from January 1', async () => {
   try {
-    mock.timers.setTime(new Date('2026-11-30T23:59:59-05:00').getTime());
+    mock.timers.setTime(new Date('2026-12-31T23:59:59-05:00').getTime());
     const before = await checkout({ items: [bundle()] });
     assert.equal(before.res.statusCode, 200);
-    assert.equal(before.params.get('line_items[0][price_data][unit_amount]'), '6999');
-    assert.equal(before.params.get('metadata[unit_price_cents]'), '6999');
-    mock.timers.setTime(new Date('2026-12-01T00:00:00-05:00').getTime());
-    const after = await checkout({ items: [bundle()] });
-    assert.equal(after.params.get('line_items[0][price_data][unit_amount]'), '7999');
-    holiday.ends_at = '2026-12-01T00:00:00-05:00';
+    assert.equal(before.params.get('line_items[0][price_data][unit_amount]'), '7999');
+    assert.equal(before.params.get('metadata[unit_price_cents]'), '7999');
+    mock.timers.setTime(new Date('2027-01-01T00:00:00-05:00').getTime());
     const ended = await checkout({ items: [bundle()] });
     assert.equal(ended.res.statusCode, 400);
+    assert.match(ended.res.body.error, /Holiday Bundle has ended/);
     assert.equal(ended.requests.length, 0);
   } finally {
-    holiday.ends_at = null;
     mock.timers.setTime(DECEMBER);
   }
 });
@@ -275,6 +272,21 @@ test('checkout counts bundle contents and extras against the same stock', async 
   });
 });
 
+test('a sold-out printer color stops any order for it, and other colors still sell', async () => {
+  const single = (color, quantity = 1) => ({ items: [{ type: 'printer', product: 'single', colors: [color], quantity }] });
+  await withStock({ ...plenty, printers: { pink: 50, white: 1, black: 0 } }, async () => {
+    const black = await checkout(single('black'));
+    assert.equal(black.res.statusCode, 409);
+    assert.equal(black.res.body.code, 'out_of_stock');
+    assert.equal(black.res.body.error, 'Black printers are out of stock right now. Please choose another color.');
+    assert.equal(black.sessions.length, 0);
+    const white = await checkout(single('white', 2));
+    assert.match(white.res.body.error, /enough white printers/);
+    assert.equal((await checkout(single('white'))).res.statusCode, 200);
+    assert.equal((await checkout(single('pink'))).res.statusCode, 200);
+  });
+});
+
 test('bundle availability explains a missing component and hides real stock levels', async () => {
   const check = async () => {
     const res = fakeRes();
@@ -282,18 +294,22 @@ test('bundle availability explains a missing component and hides real stock leve
     return res.body;
   };
   await withStock({ ...plenty, printers: { pink: 50, white: 1, black: -3 } }, async () => {
-    assert.deepEqual(await check(), { available: true, reason: null, printers: { pink: 2, white: 1, black: 0 } });
+    assert.deepEqual(await check(), { available: true, reason: null, printers: { pink: 2, white: 1, black: 0 }, paper: { classic: true, dreamy: true }, books: 2 });
   });
   await withStock({ ...plenty, rolls: { ...plenty.rolls, lavender: 0 } }, async () => {
     const body = await check();
     assert.equal(body.available, false);
     assert.match(body.reason, /sticker paper/);
+    assert.deepEqual(body.paper, { classic: true, dreamy: false });
   });
   try {
     PREORDER_CONFIG.products.holiday.ends_at = '2026-12-01T00:00:00-05:00';
-    assert.equal((await check()).available, false);
+    const ended = await check();
+    assert.equal(ended.available, false);
+    // The rest of the site still needs stock after the bundle is gone.
+    assert.deepEqual([ended.printers, ended.paper, ended.books], [{ pink: 2, white: 2, black: 2 }, { classic: true, dreamy: true }, 2]);
   } finally {
-    PREORDER_CONFIG.products.holiday.ends_at = null;
+    PREORDER_CONFIG.products.holiday.ends_at = ENDS_AT;
   }
 });
 
@@ -441,7 +457,7 @@ test('a bundle paid after it was retired still records', async () => {
     assert.deepEqual(statuses, [200]);
     assert.deepEqual(inserts[0].cart_items, [bundleLine]);
   } finally {
-    PREORDER_CONFIG.products.holiday.ends_at = null;
+    PREORDER_CONFIG.products.holiday.ends_at = ENDS_AT;
   }
 });
 

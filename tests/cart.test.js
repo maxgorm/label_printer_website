@@ -8,7 +8,7 @@ import { normalizeCart, parsePrinterItems } from '../api/_cart.js';
 
 // Cart checkout: several printer lines plus paper in one Stripe session, and the webhook
 // turning that session into one order row. Stripe, Supabase, and Resend are faked.
-const DURING_SALE = new Date('2026-11-20T12:00:00-05:00').getTime();
+const DURING_SALE = new Date('2026-12-20T12:00:00-05:00').getTime();
 before(() => mock.timers.enable({ apis: ['Date'], now: DURING_SALE }));
 after(() => mock.timers.reset());
 
@@ -119,9 +119,9 @@ test('a mixed cart becomes one Stripe session with a line per cart item', async 
   assert.equal(res.body.url, 'https://checkout.stripe.com/cart-session');
 
   assert.equal(params.get('line_items[0][price_data][product_data][name]'), 'Sentimo 2-Pack');
-  assert.equal(params.get('line_items[0][price_data][unit_amount]'), '4999');
+  assert.equal(params.get('line_items[0][price_data][unit_amount]'), '5999');
   assert.equal(params.get('line_items[0][quantity]'), '1');
-  assert.equal(params.get('line_items[1][price_data][unit_amount]'), '2999');
+  assert.equal(params.get('line_items[1][price_data][unit_amount]'), '3499');
   assert.equal(params.get('line_items[1][quantity]'), '2');
   assert.equal(params.get('line_items[2][price_data][unit_amount]'), '999');
   assert.equal(params.get('line_items[2][quantity]'), '2');
@@ -137,7 +137,7 @@ test('a mixed cart becomes one Stripe session with a line per cart item', async 
   assert.equal(params.get('metadata[paper_addon]'), 'classic');
   assert.match(params.get('metadata[printer_colors]'), /2-Pack × 1 \(Pink, White\); Single Printer × 2 \(Black\)/);
   assert.equal(params.get('cancel_url'), 'https://sentimonotes.com/#cart');
-  // $49.99 + 2 × $29.99 + 2 × $9.99 + $4.99 is over $25, so US shipping is free.
+  // $59.99 + 2 × $34.99 + 2 × $9.99 + $4.99 is over $25, so US shipping is free.
   assert.equal(params.get('shipping_options[0][shipping_rate_data][fixed_amount][amount]'), '0');
 });
 

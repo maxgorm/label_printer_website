@@ -39,6 +39,7 @@
   const bookOptions = document.querySelectorAll('[data-book]');
   const booksCount = $('books-count');
   const perOrderNote = $('accessories-per-order');
+  const colorNote = $('color-stock-note');
 
   const MIN_QTY = 1;
   const MAX_QTY = CATALOG.maxPrinterPackages;
@@ -109,7 +110,7 @@
     return selectedColors.slice(0, requiredColorCount()).every(Boolean);
   }
 
-  // Static markup shows the prices until 12/1; the catalog switches to the December prices.
+  // Static markup shows the sale prices; the catalog switches to the regular ones when the sale ends.
   document.querySelectorAll('[data-option-price]').forEach((el) => {
     el.textContent = fmt(CATALOG.products[el.dataset.optionPrice].priceCents);
   });
@@ -123,7 +124,11 @@
     if (priceCurrent) priceCurrent.textContent = fmt(CATALOG.products[purchaseKey()].priceCents);
     // For the bundle, compare with the combined regular prices of its parts. That is a value,
     // not a former price, so it is not struck through.
-    const compareCents = product.originalCents + (bundleOn ? includedValueCents() : 0);
+    const compareCents = (product.originalCents || product.priceCents) + (bundleOn ? includedValueCents() : 0);
+    // After the sale there is no former price to show, except the bundle's combined value.
+    const hasSaving = compareCents > CATALOG.products[purchaseKey()].priceCents;
+    priceOriginal?.classList.toggle('hidden', !hasSaving);
+    saleBadge?.classList.toggle('hidden', !hasSaving);
     if (priceOriginal) {
       priceOriginal.textContent = fmt(compareCents) + (bundleOn ? ' value' : '');
       priceOriginal.classList.toggle('line-through', !bundleOn);
@@ -139,7 +144,51 @@
     renderColors();
   }
 
+  // How many of a color this picker can still choose from, after the other picker's choice.
+  function leftFor(color, index) {
+    const other = 1 - index;
+    const taken = other < requiredColorCount() && selectedColors[other] === color ? 1 : 0;
+    return cart.stock.printers(color) - taken;
+  }
+
+  // Move a picker off a color that has run out, to one the other picker isn't using if possible.
+  function replaceSoldOutColors() {
+    for (let index = requiredColorCount() - 1; index >= 0; index--) {
+      if (selectedColors[index] && leftFor(selectedColors[index], index) > 0) continue;
+      const choices = Object.keys(CATALOG.colors).filter((color) => leftFor(color, index) > 0);
+      selectedColors[index] = choices.find((color) => !selectedColors.includes(color)) || choices[0] || null;
+    }
+    colorRadios.forEach((radio) => {
+      radio.checked = selectedColors[Number(radio.dataset.printerIndex)] === radio.value;
+    });
+  }
+
+  function listNames(names) {
+    return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join('');
+  }
+
+  // Which colors are out, and that the others can still be ordered.
+  function colorStockMessage() {
+    const colors = Object.keys(CATALOG.colors);
+    const inStock = colors.filter((color) => cart.stock.printers(color) > 0);
+    const names = (list) => listNames(list.map((color) => CATALOG.colors[color].toLowerCase()));
+    if (!inStock.length) return 'Our printers are out of stock right now. Please check back soon.';
+    const parts = [];
+    if (inStock.length < colors.length) {
+      const out = names(colors.filter((color) => !inStock.includes(color)));
+      parts.push(`${out[0].toUpperCase()}${out.slice(1)} printers are out of stock right now, but you can still order Sentimo in ${names(inStock)}.`);
+    }
+    if (!hasCompleteColorSelection()) {
+      parts.push('There aren’t enough printers left for a Duo-Pack, but the Single is still available.');
+    } else if (requiredColorCount() === 2) {
+      const last = inStock.find((color) => cart.stock.printers(color) === 1 && selectedColors.includes(color));
+      if (last) parts.push(`Only 1 ${CATALOG.colors[last].toLowerCase()} printer is left, so it can be one of your two.`);
+    }
+    return parts.join(' ');
+  }
+
   function renderColors() {
+    replaceSoldOutColors();
     const requiredCount = requiredColorCount();
     colorPickers.forEach((picker, index) => {
       const visible = index < requiredCount;
@@ -148,8 +197,20 @@
     });
     colorOptions.forEach((option) => {
       const index = Number(option.dataset.printerIndex);
-      option.classList.toggle('is-selected', selectedColors[index] === option.dataset.colorOption);
+      const color = option.dataset.colorOption;
+      const soldOut = cart.stock.printers(color) === 0;
+      const unavailable = leftFor(color, index) <= 0;
+      option.classList.toggle('is-selected', selectedColors[index] === color);
+      option.classList.toggle('is-out', unavailable);
+      option.title = CATALOG.colors[color] + (soldOut ? ' (out of stock)' : '');
+      option.querySelector('input').disabled = unavailable;
+      option.querySelector('[data-sold-out]').classList.toggle('hidden', !soldOut);
     });
+    if (colorNote) {
+      const message = colorStockMessage();
+      if (colorNote.textContent !== message) colorNote.textContent = message;
+      colorNote.classList.toggle('hidden', !message);
+    }
     document.querySelectorAll('[data-color-name]').forEach((el) => {
       const color = selectedColors[Number(el.dataset.colorName)];
       el.textContent = color ? `· ${CATALOG.colors[color]}` : '';
@@ -231,13 +292,19 @@
 
   // Each row shows the full price of its packs (the discounted pack is only offered at checkout).
   function renderRefills() {
+    refillBoxes.forEach((box) => {
+      box.disabled = !cart.stock.paper(box.value);
+      if (box.disabled) box.checked = false;
+    });
     const checked = checkedRefills();
     refillOptions.forEach((option) => {
       const bundle = option.dataset.refill;
       const isChecked = checked.some((line) => line.bundle === bundle);
       option.classList.toggle('is-selected', isChecked);
       const now = option.querySelector('[data-refill-now]');
-      if (now) now.textContent = fmt(paperCents([{ bundle, quantity: isChecked ? refillQty[bundle] : 1 }]));
+      const soldOut = !cart.stock.paper(bundle);
+      option.classList.toggle('is-out', soldOut);
+      if (now) now.textContent = soldOut ? 'Out of stock' : fmt(paperCents([{ bundle, quantity: isChecked ? refillQty[bundle] : 1 }]));
       const stepper = option.querySelector('[data-refill-stepper]');
       stepper?.classList.toggle('hidden', !isChecked);
       stepper?.classList.toggle('flex', isChecked);
@@ -308,13 +375,18 @@
   }
 
   function renderBooks() {
+    if (selectedBook && !cart.stock.book(selectedBook)) selectedBook = null;
     bookOptions.forEach((option) => {
       const variant = option.dataset.book;
       const isSelected = variant === selectedBook;
       option.classList.toggle('is-selected', isSelected);
-      option.querySelector('[data-book-toggle]')?.setAttribute('aria-pressed', String(isSelected));
+      const soldOut = !cart.stock.book(variant);
+      option.classList.toggle('is-out', soldOut);
+      const toggle = option.querySelector('[data-book-toggle]');
+      toggle?.setAttribute('aria-pressed', String(isSelected));
+      if (toggle) toggle.disabled = soldOut;
       const now = option.querySelector('[data-book-now]');
-      if (now) now.textContent = fmt(bookCents([{ variant, quantity: isSelected ? bookQty[variant] : 1 }]));
+      if (now) now.textContent = soldOut ? 'Out of stock' : fmt(bookCents([{ variant, quantity: isSelected ? bookQty[variant] : 1 }]));
       const stepper = option.querySelector('[data-book-stepper]');
       stepper?.classList.toggle('hidden', !isSelected);
       stepper?.classList.toggle('flex', isSelected);
@@ -364,9 +436,6 @@
   const bundlePromo = $('bundle-promo');
   const accessoriesNote = $('accessories-restored');
   const holiday = CATALOG.products.holiday || null;
-  // From /api/bundle-availability. Until it answers (or if it fails), the upgrade can be
-  // chosen; checkout checks stock again.
-  let stock = { available: true, reason: null, printers: null };
   // Accessories picked before the upgrade was turned on, brought back when it is turned off.
   let savedAccessories = null;
 
@@ -375,15 +444,6 @@
     const { paper, books } = holiday.includes;
     return Object.entries(paper).reduce((sum, [bundle, n]) => sum + CATALOG.paper[bundle].priceCents * n, 0) +
       Object.entries(books).reduce((sum, [variant, n]) => sum + CATALOG.books[variant].priceCents * n, 0);
-  }
-
-  // Why the upgrade can't be added with the chosen colors, or null.
-  function bundleProblem() {
-    if (!stock.available) return stock.reason || 'it is not available right now';
-    if (!stock.printers) return null;
-    const colors = selectedColors.slice(0, holiday.printerCount);
-    const short = colors.find((color) => color && stock.printers[color] < colors.filter((c) => c === color).length);
-    return short ? `there are not enough ${CATALOG.colors[short]} printers in stock` : null;
   }
 
   function accessoryNames(paper, books) {
@@ -463,19 +523,20 @@
     bundleCard.classList.toggle('hidden', !offered);
     renderIncluded();
     if (!offered) return;
-    const problem = bundleProblem();
+    // The color pickers already leave out printers that have run out.
+    const problem = !cart.stock.bundle() || !hasCompleteColorSelection();
     if (problem && bundleOn) {
       setBundle(false, 'out_of_stock'); // Renders again with the upgrade off.
       return;
     }
     bundleBox.checked = bundleOn;
-    bundleBox.disabled = Boolean(problem);
+    bundleBox.disabled = problem;
     bundleCard.classList.toggle('is-selected', bundleOn);
-    bundleCard.classList.toggle('is-unavailable', Boolean(problem));
-    bundleStatus.textContent = problem ? `The Holiday Bundle can't be added because ${problem}.` : '';
+    bundleCard.classList.toggle('is-unavailable', problem);
+    bundleStatus.textContent = problem ? 'The Holiday Bundle is out of stock right now, but you can still order printers on their own.' : '';
     bundleStatus.classList.toggle('hidden', !problem);
     const code = cart.promo();
-    bundlePromo.classList.toggle('hidden', !code || Boolean(problem));
+    bundlePromo.classList.toggle('hidden', !code || problem);
     if (code) {
       const discounted = holiday.priceCents - Math.round(holiday.priceCents * CATALOG.promo.percentOff / 100);
       bundlePromo.textContent = bundleOn
@@ -525,15 +586,6 @@
       history.replaceState(null, '', window.location.pathname + (query ? `?${query}` : '') + window.location.hash);
     }
     if (params.get('bundle') === 'holiday') setBundle(selectedProduct === 'duo', 'campaign_link');
-
-    fetch('/api/bundle-availability')
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => {
-        if (!data) return;
-        stock = data;
-        renderBundle();
-      })
-      .catch(() => {});
   }
 
   // ===================== ADD TO CART =====================
@@ -543,7 +595,9 @@
   }
 
   function renderCta() {
-    const label = `${COPY[purchaseKey()].cta} · ${fmt(orderTotalCents())}`;
+    const label = hasCompleteColorSelection()
+      ? `${COPY[purchaseKey()].cta} · ${fmt(orderTotalCents())}`
+      : `${CATALOG.products[selectedProduct].name} out of stock`;
     ctaLabels.forEach((el) => { el.textContent = label; });
     if (preorderBtn) preorderBtn.disabled = !hasCompleteColorSelection();
     const hasAccessories = checkedRefills().length > 0 || checkedBooks().length > 0;
@@ -596,7 +650,7 @@
   });
 
   // ===================== SEARCH PRICES =====================
-  // Keep the page's product data for search engines on the live prices after 12/1.
+  // Keep the page's product data for search engines on the live prices after the sale ends.
   function updateStructuredData() {
     if (CATALOG.saleEndsLabel) return;
     document.querySelectorAll('script[type="application/ld+json"]').forEach((script) => {
@@ -624,6 +678,10 @@
     });
   });
 
+  cart.onChange(() => {
+    renderColors();
+    renderBooks();
+  });
   renderProduct();
   renderRefills();
   renderBooks();

@@ -39,11 +39,17 @@ Apply `supabase/migration_010_memory_books.sql` after migration 009 and before d
 SELECT * FROM public.book_stock;
 ```
 
+## Out of stock on the site
+
+The site reads `available_to_sell` through `/api/bundle-availability` and grays out whatever has run out: a printer color, a paper pack, or Memory Books. Everything else stays on sale, and shoppers see which colors they can still order. Checkout checks stock again for every order, printers included, so keep `inventory_movements`, `paper_movements`, and `book_movements` up to date: a color at 0 cannot be sold, and it comes back by itself once you record new stock. If Supabase cannot be reached, everything counts as in stock.
+
+To see it without changing stock: `npm run dev -- --sold-out=black` (also `pink`, `white`, `classic`, `dreamy`, `books`, separated by commas).
+
 ## Holiday Bundle
 
 The duo has an optional Holiday Bundle upgrade. It has no stock of its own. Each bundle uses 2 printers, 1 Classic Pack (3 white rolls), 1 Dreamy Pack (5 rolls), and 2 Memory Books. These are already in the order's `color_counts`, `paper_bundles`, `roll_counts`, and `memory_book_count`, together with any extras, so reserving, shipping, cancelling, and refunding work as they do for other orders. Do not add stock movements for a bundle. In `cart_items` a bundle is one line, and its `includes` lists what is inside each bundle; do not count those again.
 
-The site turns the upgrade off and says why when a component runs out, and checkout checks the whole cart again. Unlike other orders, bundle orders also check printer stock, so keep `inventory_movements` up to date.
+The bundle is on sale through December 31, 2026. The site turns the upgrade off when a component runs out, and checkout checks the whole cart again.
 
 `supabase/migration_011_holiday_bundle.sql` adds `package_counts` (such as `{"holiday":1}`), plus `subtotal_amount`, `discount_amount`, and `promotion_code` as charged by Stripe. Until it is applied, orders still save, with the bundle contents and discount in `notes`.
 

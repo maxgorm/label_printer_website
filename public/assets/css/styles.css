@@ -586,8 +586,13 @@ img[src] {
     outline-offset: 2px;
 }
 
+.bundle-card.is-unavailable {
+    border-color: #E5E7EB;
+}
+
 .bundle-card.is-unavailable .bundle-layout {
     cursor: not-allowed;
+    filter: grayscale(1);
     opacity: 0.6;
 }
 
@@ -603,6 +608,103 @@ img[src] {
 
 [data-included]:not(.hidden) {
     display: block;
+}
+
+/* Out of stock: the option turns gray and can't be picked, with a short label in its place. */
+.stock-note {
+    padding: 0.625rem 0.875rem;
+    border-radius: 0.875rem;
+    background: #F3F4F6;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+p.stock-note {
+    color: #374151;
+}
+
+.color-option.is-out,
+.product-option.is-out,
+.refill-option.is-out {
+    border-color: #E5E7EB;
+    background: #F3F4F6;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.color-option.is-out {
+    position: relative;
+}
+
+.refill-option.is-out label,
+.refill-option.is-out button {
+    cursor: not-allowed;
+}
+
+.is-out img {
+    filter: grayscale(1);
+    opacity: 0.4;
+}
+
+.product-option.is-out,
+.refill-option.is-out,
+.refill-option.is-out strong {
+    color: #6B7280;
+}
+
+.refill-option.is-out .radio-dot,
+.refill-option.is-out .refill-checkbox,
+.product-option.is-out .radio-dot {
+    opacity: 0.4;
+}
+
+/* Sold-out buttons, and the rest of a sold-out pack in the paper add-on pop-up. */
+#preorder-btn:disabled,
+#book-add-btn:disabled,
+#paper-addon-modal .is-out button {
+    background: #E5E7EB;
+    color: #4B5563;
+    box-shadow: none;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+#paper-addon-modal .is-out > span {
+    filter: grayscale(1);
+    opacity: 0.6;
+}
+
+.sold-out-tag:not(.hidden) {
+    position: absolute;
+    right: 0.125rem;
+    bottom: 0.125rem;
+    left: 0.125rem;
+    border-radius: 9999px;
+    background: #4B5563;
+    color: #FFFFFF;
+    font-size: 0.625rem;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.dark .stock-note,
+.dark .color-option.is-out,
+.dark .product-option.is-out,
+.dark .refill-option.is-out {
+    border-color: #3F3F46;
+    background: #1F1F23;
+}
+
+.dark p.stock-note {
+    color: #D1D5DB;
+}
+
+.dark .product-option.is-out,
+.dark .refill-option.is-out,
+.dark .refill-option.is-out strong {
+    color: #9CA3AF;
 }
 
 /* The ship-to select draws its own arrow inside the bordered row. */

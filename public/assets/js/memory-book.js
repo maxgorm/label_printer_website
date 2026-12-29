@@ -42,14 +42,11 @@
   const ctaLabel = $('book-cta-label');
   const addBtn = $('book-add-btn');
   const shipNote = $('book-shipping-note');
+  const stockNote = $('book-stock-note');
   const MAX = cart.catalog.maxBooksPerVariant;
 
   let variant = document.querySelector('input[name="book-variant"]:checked')?.value || 'single';
   let quantity = 1;
-
-  document.querySelectorAll('[data-book-option-price]').forEach((el) => {
-    el.textContent = fmt(BOOKS[el.dataset.bookOptionPrice].priceCents);
-  });
 
   function totalCents() {
     return BOOKS[variant].priceCents * quantity;
@@ -69,14 +66,29 @@
   }
 
   function render() {
-    options.forEach((option) => option.classList.toggle('is-selected', option.dataset.bookVariant === variant));
+    // Both options use the same notebooks. With one left, the single can still be sold.
+    if (!cart.stock.book(variant) && cart.stock.book('single')) {
+      variant = 'single';
+      radios.forEach((radio) => { radio.checked = radio.value === variant; });
+    }
+    const soldOut = !cart.stock.book(variant);
+    options.forEach((option) => {
+      const key = option.dataset.bookVariant;
+      const out = !cart.stock.book(key);
+      option.classList.toggle('is-selected', key === variant && !out);
+      option.classList.toggle('is-out', out);
+      option.querySelector('input').disabled = out;
+      option.querySelector('[data-book-option-price]').textContent = out ? 'Out of stock' : fmt(BOOKS[key].priceCents);
+    });
+    stockNote?.classList.toggle('hidden', !soldOut);
+    if (addBtn) addBtn.disabled = soldOut;
     if (priceEl) priceEl.textContent = fmt(BOOKS[variant].priceCents);
     if (qtyDisplay) qtyDisplay.textContent = String(quantity);
     const minus = $('book-qty-minus');
     const plus = $('book-qty-plus');
     if (minus) minus.disabled = quantity <= 1;
-    if (plus) plus.disabled = quantity >= MAX;
-    if (ctaLabel) ctaLabel.textContent = `Add ${BOOKS[variant].name} to Cart · ${fmt(totalCents())}`;
+    if (plus) plus.disabled = quantity >= MAX || soldOut;
+    if (ctaLabel) ctaLabel.textContent = soldOut ? 'Out of stock' : `Add ${BOOKS[variant].name} to Cart · ${fmt(totalCents())}`;
     renderShipping();
   }
 
@@ -90,6 +102,7 @@
   $('book-qty-minus')?.addEventListener('click', () => { quantity = Math.max(1, quantity - 1); render(); });
   $('book-qty-plus')?.addEventListener('click', () => { quantity = Math.min(MAX, quantity + 1); render(); });
   window.SentimoShipping?.onChange(renderShipping);
+  cart.onChange(render);
 
   // ===================== ADD TO CART =====================
   let adding = false;

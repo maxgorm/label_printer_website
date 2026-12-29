@@ -1,6 +1,6 @@
 import Stripe from 'stripe';
 import PREORDER_CONFIG, { printerPriceCents } from './_config.js';
-import { colorCountsForPrinters, describePrinterLine, normalizeCart, printerItemsMetadata } from './_cart.js';
+import { colorCountsForPrinters, describePrinterLine, findPrinterStockShortage, normalizeCart, printerItemsMetadata } from './_cart.js';
 import { attributionMetadata, checkoutEventId, commerceData, contentsFromMetadata } from './_meta.js';
 import {
   describePaper,
@@ -28,7 +28,8 @@ export default async function handler(req, res) {
   }
 
   if (!process.env.STRIPE_SECRET_KEY) {
-    return res.status(500).json({ error: 'Stripe secret key is not configured' });
+    console.error('STRIPE_SECRET_KEY is not configured');
+    return res.status(500).json({ error: 'We couldn’t start checkout. Please try again in a moment.' });
   }
 
   const { country: countryInput } = req.body || {};
@@ -101,13 +102,15 @@ export default async function handler(req, res) {
       books: addCounts(books, included.books),
     });
     if (shortage) {
-      return res.status(409).json({ error: `Sorry, we can't fill this order because ${shortage}. Please change your cart and try again.` });
+      return res.status(409).json({ error: `Sorry, we can't fill this order because ${shortage}. Please change your cart and try again.`, code: 'out_of_stock' });
     }
   }
+  const printerStockError = !paperOnly && !bundleCount ? await findPrinterStockShortage(colorCountsForPrinters(printers)) : null;
+  if (printerStockError) return res.status(409).json({ error: printerStockError, code: 'out_of_stock' });
   const stockError = hasPaper && !bundleCount ? await findPaperStockShortage(rollCountsFor(paperAll)) : null;
-  if (stockError) return res.status(409).json({ error: stockError });
+  if (stockError) return res.status(409).json({ error: stockError, code: 'out_of_stock' });
   const bookStockError = hasBooks && !bundleCount ? await findBookStockShortage(bookCount) : null;
-  if (bookStockError) return res.status(409).json({ error: bookStockError });
+  if (bookStockError) return res.status(409).json({ error: bookStockError, code: 'out_of_stock' });
 
   const paperTotalPacks = Object.values(paperAll).reduce((sum, packs) => sum + packs, 0);
   const lineItems = [];
@@ -370,7 +373,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ url: session.url, ...(tracking ? { tracking } : {}) });
   } catch (error) {
     console.error('Stripe checkout session error:', error.message || error);
-    return res.status(500).json({ error: 'Failed to create checkout session', detail: error.message });
+    return res.status(500).json({ error: 'We couldn’t start checkout. Please try again in a moment.', detail: error.message });
   }
 }
 

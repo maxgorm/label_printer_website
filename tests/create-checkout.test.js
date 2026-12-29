@@ -5,7 +5,7 @@ import handler from '../api/create-checkout.js';
 import config from '../api/_config.js';
 
 // Pin the clock inside the sale so printer prices do not depend on today's date.
-const DURING_SALE = new Date('2026-11-20T12:00:00-05:00').getTime();
+const DURING_SALE = new Date('2026-12-20T12:00:00-05:00').getTime();
 before(() => mock.timers.enable({ apis: ['Date'], now: DURING_SALE }));
 after(() => mock.timers.reset());
 
@@ -124,16 +124,16 @@ for (const body of [
 // ---- Pricing, thermal paper, and shipping ----
 
 test('printer prices end in .99 and shipping is free on printer orders', async () => {
-  assert.equal(config.products.single.unit_price_cents, 2999);
-  assert.equal(config.products.duo.unit_price_cents, 4999);
-  assert.equal(config.products.single.regular_price_cents, 4999);
+  assert.equal(config.products.single.unit_price_cents, 3499);
+  assert.equal(config.products.duo.unit_price_cents, 5999);
+  assert.equal(config.products.single.regular_price_cents, 3999);
   assert.equal(config.products.duo.regular_price_cents, 6999);
-  assert.equal(config.products.single.next_regular_price_cents, 3999);
-  assert.equal(config.products.duo.next_regular_price_cents, 6999);
+  assert.equal(config.products.single.next_price_cents, 3999);
+  assert.equal(config.products.duo.next_price_cents, 6999);
   const { res, requests } = await invoke({ product: 'duo', colors: ['pink', 'white'], quantity: 1 });
   assert.equal(res.statusCode, 200);
   const { params } = requests[0];
-  assert.equal(params.get('line_items[0][price_data][unit_amount]'), '4999');
+  assert.equal(params.get('line_items[0][price_data][unit_amount]'), '5999');
   assert.equal(params.get('shipping_options[0][shipping_rate_data][fixed_amount][amount]'), '0');
   assert.equal(params.get('shipping_options[0][shipping_rate_data][display_name]'), 'Free shipping');
   assert.equal(params.get('shipping_options[0][shipping_rate_data][tax_behavior]'), 'exclusive');
@@ -168,7 +168,7 @@ test('full-price paper in the printer form is a separate line item', async () =>
   });
   assert.equal(res.statusCode, 200);
   const { params } = requests[0];
-  assert.equal(params.get('line_items[0][price_data][unit_amount]'), '2999');
+  assert.equal(params.get('line_items[0][price_data][unit_amount]'), '3499');
   assert.equal(params.get('line_items[1][price_data][unit_amount]'), '999');
   assert.equal(params.get('line_items[1][quantity]'), '2');
   assert.equal(params.get('line_items[1][price_data][product_data][metadata][paper_bundle]'), 'dreamy');
@@ -214,11 +214,11 @@ test('retired Sweet and Bright packs can no longer be bought', async () => {
   }
 });
 
-test('printer prices change to $34.99 and $59.99 when the sale ends on 12/1', async () => {
+test('printer prices are $34.99 and $59.99 through December 31, then $39.99 and $69.99', async () => {
   const cases = [
-    ['2026-11-30T23:59:59-05:00', '2999', '4999'],
-    ['2026-12-01T00:00:00-05:00', '3499', '5999'],
-    ['2027-01-15T12:00:00-05:00', '3499', '5999'],
+    ['2026-12-31T23:59:59-05:00', '3499', '5999'],
+    ['2027-01-01T00:00:00-05:00', '3999', '6999'],
+    ['2027-01-15T12:00:00-05:00', '3999', '6999'],
   ];
   try {
     for (const [when, single, duo] of cases) {
@@ -334,7 +334,7 @@ test('mixed paper with a printer and the add-on keeps every line separate', asyn
   });
   assert.equal(res.statusCode, 200);
   const { params } = requests[0];
-  assert.equal(params.get('line_items[0][price_data][unit_amount]'), '4999');
+  assert.equal(params.get('line_items[0][price_data][unit_amount]'), '5999');
   assert.equal(params.get('line_items[1][price_data][unit_amount]'), '699');
   assert.equal(params.get('line_items[1][quantity]'), '3');
   assert.equal(params.get('line_items[2][price_data][unit_amount]'), '999');

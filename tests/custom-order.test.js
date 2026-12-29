@@ -58,8 +58,8 @@ test('a request is emailed to support with replies going to the customer', async
 test('prices come from the server config at the current date', () => {
   const items = good.items.map((item) => ({ ...item, price: 1 }));
   const at = (date) => validateCustomOrder({ ...good, items }, new Date(date)).request.subtotal_cents;
-  assert.equal(at('2026-11-30T12:00:00-05:00'), 2 * 4999 + 999 + 3 * 499);
-  assert.equal(at('2026-12-14T12:00:00-05:00'), 2 * 5999 + 999 + 3 * 499);
+  assert.equal(at('2026-12-31T12:00:00-05:00'), 2 * 5999 + 999 + 3 * 499);
+  assert.equal(at('2027-01-01T12:00:00-05:00'), 2 * 6999 + 999 + 3 * 499);
 });
 
 test('required fields, country, and products are checked', () => {

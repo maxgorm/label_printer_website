@@ -47,6 +47,12 @@
   };
   const PRODUCTS = Object.entries(GROUPS).flatMap(([type, group]) => Object.entries(group)
     .map(([key, entry]) => ({ type, key, ...entry, ...(type === 'printer' ? PRINTER_DETAILS[key] : {}) })));
+  // Requests are quoted by hand, so sold-out products are labelled but can still be asked for.
+  function soldOut({ type, key }) {
+    if (type === 'paper') return !cart.stock.paper(key);
+    if (type === 'book') return !cart.stock.book(key);
+    return Object.keys(catalog.colors).every((color) => cart.stock.printers(color) === 0);
+  }
   const productFor = (line) => PRODUCTS.find((p) => p.type === line.type && p.key === line.key);
   const printerLines = () => lines.filter((line) => line.type === 'printer');
 
@@ -99,16 +105,18 @@
       showError('');
       render();
     });
+    const stockTag = el('p', 'hidden text-xs font-bold text-text-muted-light', 'Out of stock right now');
+    text.append(stockTag);
     li.append(img, text, button);
     productList.appendChild(li);
-    return { product, button };
+    return { product, button, stockTag };
   });
 
   // ===================== CHOSEN PRODUCTS =====================
   function colorSelect(line, index, label) {
     const select = el('select', 'rounded-lg border-gray-200 bg-surface-light py-1.5 pl-3 pr-8 text-sm focus:border-primary focus:ring-primary');
     select.setAttribute('aria-label', label);
-    Object.entries(catalog.colors).forEach(([value, name]) => select.add(new Option(name, value)));
+    Object.entries(catalog.colors).forEach(([value, name]) => select.add(new Option(cart.stock.printers(value) ? name : `${name} (out of stock)`, value)));
     select.value = line.colors[index];
     select.addEventListener('change', () => { line.colors[index] = select.value; });
     return select;
@@ -176,7 +184,10 @@
     linesEl.classList.toggle('hidden', empty);
     totalRow.classList.toggle('hidden', empty);
     totalEl.textContent = formatCents(lines.reduce((sum, line) => sum + productFor(line).priceCents * line.quantity, 0));
-    addButtons.forEach(({ product, button }) => { button.disabled = !canAdd(product); });
+    addButtons.forEach(({ product, button, stockTag }) => {
+      button.disabled = !canAdd(product);
+      stockTag.classList.toggle('hidden', !soldOut(product));
+    });
   }
 
   // Start with what is already in the cart. The discounted add-on pack becomes a normal one.
@@ -186,6 +197,7 @@
     if (product) addLine(product, item);
   });
   render();
+  cart.onChange(render);
 
   // ===================== COUNTRY =====================
   const names = typeof Intl !== 'undefined' && Intl.DisplayNames ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;

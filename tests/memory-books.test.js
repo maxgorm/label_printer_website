@@ -9,7 +9,7 @@ import { bookCountFor, describeBooks, parseBookMetadata } from '../api/_books.js
 
 // Memory Books: A6 notebooks sold as a single ($4.99) or duo ($7.99), with or without a
 // printer. Stripe, Supabase, and Resend are faked; nothing leaves the process.
-const DURING_SALE = new Date('2026-11-20T12:00:00-05:00').getTime();
+const DURING_SALE = new Date('2026-12-20T12:00:00-05:00').getTime();
 before(() => mock.timers.enable({ apis: ['Date'], now: DURING_SALE }));
 after(() => mock.timers.reset());
 
@@ -112,15 +112,15 @@ test('normalizeCart rejects unknown variants, bad quantities, and more than the 
 // ===================== checkout =====================
 // Acceptance table from the Memory Book spec (quantity 1, before tax and shipping).
 const acceptance = [
-  { printer: 'duo', paper: null, book: null, total: 4999 },
-  { printer: 'duo', paper: 'classic', book: null, total: 5698 },
-  { printer: 'duo', paper: 'dreamy', book: null, total: 5998 },
-  { printer: 'duo', paper: null, book: 'single', total: 5498 },
-  { printer: 'duo', paper: null, book: 'duo', total: 5798 },
-  { printer: 'duo', paper: 'classic', book: 'duo', total: 6497 },
-  { printer: 'duo', paper: 'dreamy', book: 'duo', total: 6797 },
-  { printer: 'single', paper: null, book: 'single', total: 3498 },
-  { printer: 'single', paper: 'dreamy', book: 'duo', total: 4797 },
+  { printer: 'duo', paper: null, book: null, total: 5999 },
+  { printer: 'duo', paper: 'classic', book: null, total: 6698 },
+  { printer: 'duo', paper: 'dreamy', book: null, total: 6998 },
+  { printer: 'duo', paper: null, book: 'single', total: 6498 },
+  { printer: 'duo', paper: null, book: 'duo', total: 6798 },
+  { printer: 'duo', paper: 'classic', book: 'duo', total: 7497 },
+  { printer: 'duo', paper: 'dreamy', book: 'duo', total: 7797 },
+  { printer: 'single', paper: null, book: 'single', total: 3998 },
+  { printer: 'single', paper: 'dreamy', book: 'duo', total: 5297 },
 ];
 
 for (const row of acceptance) {
@@ -142,8 +142,8 @@ test('Memory Books are real Stripe line items with SKU metadata and per-order qu
   assert.equal(res.statusCode, 200, JSON.stringify(res.body));
   const book = lineItems(params).find((line) => line.book === 'duo');
   assert.deepEqual(book, { name: 'Sentimo Memory Book Duo', unit: 799, quantity: 2, book: 'duo', sku: 'MEMORY-BOOK-2' });
-  // Two Duo-Packs plus two Memory Book Duos: $115.96 and four physical books.
-  assert.equal(subtotal(params), 11596);
+  // Two Duo-Packs plus two Memory Book Duos: $135.96 and four physical books.
+  assert.equal(subtotal(params), 13596);
   assert.equal(params.get('metadata[memory_books]'), '{"duo":2}');
   assert.equal(params.get('metadata[memory_book_count]'), '4');
   assert.equal(params.get('metadata[product_key]'), 'duo');
@@ -163,10 +163,10 @@ test('a Memory Book alone is an accessories order that pays US shipping under $2
 });
 
 test('the printer sale price never applies to Memory Books after the sale ends', async () => {
-  mock.timers.setTime(new Date('2026-12-02T12:00:00-05:00').getTime());
+  mock.timers.setTime(new Date('2027-01-02T12:00:00-05:00').getTime());
   try {
     const { params } = await checkout({ items: [printer('duo'), { type: 'book', variant: 'single', quantity: 1 }] });
-    assert.equal(subtotal(params), 5999 + 499);
+    assert.equal(subtotal(params), 6999 + 499);
   } finally {
     mock.timers.setTime(DURING_SALE);
   }

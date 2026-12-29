@@ -5,38 +5,40 @@
  * only; the server sets the real prices (api/_config.js).
  *
  * window.SentimoCart: add(item), addSet({ printer, paper, books }), open(), close(),
- *   count(), items(), addon(), promo(), setPromo(code), onChange(fn), catalog, formatCents
+ *   count(), items(), addon(), promo(), setPromo(code), onChange(fn), catalog, formatCents,
+ *   stock.printers(color), stock.paper(bundle), stock.book(variant), stock.bundle()
  */
 (function () {
   'use strict';
 
   // ===================== CATALOG (display only) =====================
-  // Prices change at midnight US Eastern on Dec 1, including the Holiday Bundle's. Set
-  // HOLIDAY_ENDS_AT when the campaign end is decided (keep all of this in sync with api/_config.js).
-  const SALE_ENDS_AT = new Date('2026-12-01T00:00:00-05:00');
-  const HOLIDAY_ENDS_AT = null;
+  // The sale prices and the Holiday Bundle both end at midnight US Eastern after Dec 31. The page
+  // switches by itself (keep the dates and prices in sync with api/_config.js). The bundle's code
+  // stays for a later campaign: see "Bring the bundle back" in SETUP.md.
+  const SALE_ENDS_AT = new Date('2027-01-01T00:00:00-05:00');
+  const HOLIDAY_ENDS_AT = new Date('2027-01-01T00:00:00-05:00');
   const saleEnded = () => Date.now() >= SALE_ENDS_AT.getTime();
   const holidayOn = () => !HOLIDAY_ENDS_AT || Date.now() < HOLIDAY_ENDS_AT.getTime();
-  const december = saleEnded();
+  const regular = saleEnded();
   const holiday = holidayOn();
   const CATALOG = {
-    // Shown beside the savings until the first sale ends. The December prices have no end date.
-    saleEndsLabel: december ? '' : '12/1',
+    // Shown beside the savings while the sale is on. Without `originalCents` there is no sale.
+    saleEndsLabel: regular ? '' : 'Dec 31',
     products: {
       single: {
         name: 'Single Printer', slug: 'sentimo-single', printerCount: 1,
-        priceCents: december ? 3499 : 2999, originalCents: december ? 3999 : 4999,
+        priceCents: regular ? 3999 : 3499, originalCents: regular ? null : 3999,
       },
       duo: {
         name: 'Duo-Pack', slug: 'sentimo-2-pack', printerCount: 2,
-        priceCents: december ? 5999 : 4999, originalCents: 6999,
+        priceCents: regular ? 6999 : 5999, originalCents: regular ? null : 6999,
       },
       // The duo with the Holiday Bundle upgrade, sold as one package that replaces the duo.
       // `includes` is what each bundle adds. Only in the catalog while it is on sale.
       ...(holiday ? {
         holiday: {
           name: 'Holiday Bundle', slug: 'sentimo-holiday-bundle', printerCount: 2,
-          priceCents: december ? 7999 : 6999,
+          priceCents: regular ? 8999 : 7999,
           includes: { paper: { classic: 1, dreamy: 1 }, books: { duo: 1 } },
           image: '/assets/opt/bundle/holiday-bundle-160.webp',
         },
@@ -84,6 +86,8 @@
   // addon: one discounted paper pack ('classic' | 'dreamy'), only with a printer in the cart.
   // promo: 'HOLIDAY10' when a campaign link asked for it. It only counts with a Holiday Bundle.
   let state = { items: [], addon: null, promo: null };
+  // The saved cart had a Holiday Bundle that has since ended.
+  let bundleEnded = false;
 
   function validItem(item) {
     if (item?.type === 'printer') {
@@ -105,6 +109,7 @@
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
       if (saved && Array.isArray(saved.items)) {
         state.items = saved.items.filter(validItem);
+        bundleEnded = !holiday && saved.items.some((item) => item?.product === 'holiday');
         state.addon = CATALOG.paper[saved.addon] ? saved.addon : null;
         state.promo = holiday && saved.promo === CATALOG.promo.code ? saved.promo : null;
       }
@@ -181,6 +186,44 @@
     return Math.round(bundleItems().reduce((sum, i) => sum + lineCents(i), 0) * CATALOG.promo.percentOff / 100);
   }
 
+  // ===================== STOCK =====================
+  // From /api/bundle-availability. Until it answers (or if it fails) everything counts as in
+  // stock; checkout checks again. Counts stop at 2, so 2 means "2 or more".
+  let stock = null;
+  const STOCK_CAP = 2;
+  const printersLeft = (color) => stock?.printers?.[color] ?? STOCK_CAP;
+  const paperInStock = (bundle) => stock?.paper?.[bundle] ?? true;
+  const bookInStock = (variant) => (stock?.books ?? STOCK_CAP) >= CATALOG.books[variant].books;
+  const bundleInStock = () => stock?.available ?? true;
+
+  // What to tell the shopper about a cart item that can't be filled right now, or ''.
+  function stockProblem(item) {
+    if (item.type === 'paper') return paperInStock(item.bundle) ? '' : 'Out of stock right now.';
+    if (item.type === 'book') {
+      if (bookInStock(item.variant)) return '';
+      return stock.books > 0 ? 'Only 1 Memory Book is left right now.' : 'Out of stock right now.';
+    }
+    const soldOut = [...new Set(item.colors)].filter((color) => printersLeft(color) === 0);
+    if (soldOut.length) {
+      return `${joinNames(soldOut.map((color) => CATALOG.colors[color]))} ${soldOut.length > 1 ? 'are' : 'is'} out of stock right now.`;
+    }
+    const short = item.colors.find((color) =>
+      printersLeft(color) < Math.min(STOCK_CAP, item.colors.filter((c) => c === color).length * item.quantity));
+    if (short) return `Only 1 ${CATALOG.colors[short].toLowerCase()} printer is left right now.`;
+    return item.product === 'holiday' && !bundleInStock() ? 'This bundle is out of stock right now.' : '';
+  }
+
+  function loadStock() {
+    return fetch('/api/bundle-availability')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!data) return;
+        stock = data;
+        render();
+      })
+      .catch(() => {});
+  }
+
   // ===================== DOM =====================
   const drawer = document.getElementById('cart-drawer');
   const panel = document.getElementById('cart-panel');
@@ -208,6 +251,12 @@
 
   const listeners = [];
   let lastFocus = null;
+
+  // Says what has to change in the cart before checkout, in plain words.
+  const noticeEl = document.createElement('p');
+  noticeEl.className = 'stock-note mt-4 hidden';
+  noticeEl.setAttribute('role', 'status');
+  listEl?.before(noticeEl);
 
   function track(name, data) {
     if (typeof window.gtag === 'function') window.gtag('event', name, data);
@@ -281,6 +330,8 @@
     }
     max = maxFor(item, item.quantity);
     li.appendChild(thumb(images));
+    const problem = stockProblem(item);
+    li.classList.toggle('is-out', Boolean(problem));
     const body = el('div', 'min-w-0 flex-1');
     const top = el('div', 'flex items-start justify-between gap-2');
     top.append(el('p', 'font-bold text-sm leading-snug', label), el('p', 'text-sm font-bold whitespace-nowrap', formatCents(lineCents(item))));
@@ -289,6 +340,7 @@
     } else {
       body.append(top, el('p', 'text-xs text-text-muted-light dark:text-text-muted-dark', detail));
     }
+    if (problem) body.append(el('p', 'mt-1 text-xs font-bold', problem));
     const controls = el('div', 'mt-2 flex items-center justify-between gap-2');
     controls.append(
       stepper(label, item.quantity, max, (q) => setQuantity(index, q)),
@@ -326,6 +378,8 @@
     const bundle = CATALOG.paper[state.addon];
     const li = el('li', 'flex gap-3 py-4');
     li.appendChild(thumb([bundle.image]));
+    const soldOut = !paperInStock(state.addon);
+    li.classList.toggle('is-out', soldOut);
     const body = el('div', 'min-w-0 flex-1');
     const top = el('div', 'flex items-start justify-between gap-2');
     const price = el('p', 'text-sm font-bold whitespace-nowrap text-right');
@@ -336,6 +390,7 @@
     top.append(el('p', 'font-bold text-sm leading-snug', bundle.name), price);
     const badge = el('span', 'inline-block rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-700', `Bundle deal · save ${formatCents(bundle.priceCents - bundle.addonCents)}`);
     body.append(top, el('p', 'text-xs text-text-muted-light dark:text-text-muted-dark', bundle.detail));
+    if (soldOut) body.append(el('p', 'mt-1 text-xs font-bold', 'Out of stock right now.'));
     const controls = el('div', 'mt-2 flex items-center justify-between gap-2');
     controls.append(badge, removeButton(`${bundle.name} add-on`, () => setAddon(null)));
     body.appendChild(controls);
@@ -352,7 +407,10 @@
     });
     openButtons.forEach((btn) => btn.setAttribute('aria-label', n ? `Open cart, ${n} ${n === 1 ? 'item' : 'items'}` : 'Open cart'));
 
-    if (!drawer) return;
+    if (!drawer) {
+      listeners.forEach((fn) => fn());
+      return;
+    }
     listEl.replaceChildren(...state.items.map(renderLine), ...(state.addon ? [renderAddonLine()] : []));
     const empty = state.items.length === 0;
     emptyEl.classList.toggle('hidden', !empty);
@@ -375,8 +433,35 @@
       }
     }
     renderPromo(empty);
-    checkoutBtn.disabled = empty;
+    const blocked = hasStockProblem();
+    let notice = '';
+    if (blocked) notice = 'Something in your cart just ran out. Remove it or lower the quantity to check out. The rest of your cart isn’t affected.';
+    else if (bundleEnded) notice = 'The Holiday Bundle has ended, so we took it out of your cart. Printers, paper, and Memory Books are still available.';
+    noticeEl.textContent = notice;
+    noticeEl.classList.toggle('hidden', !notice);
+    checkoutBtn.disabled = empty || blocked;
+    renderAddonOffer();
     listeners.forEach((fn) => fn());
+  }
+
+  function hasStockProblem() {
+    return state.items.some((item) => stockProblem(item)) || Boolean(state.addon && !paperInStock(state.addon));
+  }
+
+  // Gray out sold-out packs in the add-on pop-up, and only quote prices that can be bought.
+  function renderAddonOffer() {
+    if (!addonModal) return;
+    addonModal.querySelectorAll('[data-addon-choice]').forEach((button) => {
+      const soldOut = !paperInStock(button.dataset.addonChoice);
+      button.disabled = soldOut;
+      button.textContent = soldOut ? 'Out of stock' : 'Add & checkout';
+      button.setAttribute('aria-label', `${CATALOG.paper[button.dataset.addonChoice].name}: ${soldOut ? 'out of stock' : 'add and check out'}`);
+      button.parentElement.classList.toggle('is-out', soldOut);
+    });
+    const offered = Object.keys(CATALOG.paper).filter(paperInStock).map((bundle) => CATALOG.paper[bundle]);
+    if (!offered.length) return;
+    addonModal.querySelector('[data-addon-from]').textContent = formatCents(Math.min(...offered.map((p) => p.addonCents)));
+    addonModal.querySelector('[data-addon-save]').textContent = formatCents(Math.max(...offered.map((p) => p.priceCents - p.addonCents)));
   }
 
   // HOLIDAY10 row under the subtotal: the discount, or why it does not apply, and a way to remove it.
@@ -415,6 +500,7 @@
 
   function commit() {
     enforceRules();
+    errorEl?.classList.add('hidden');
     save();
     render();
   }
@@ -656,7 +742,8 @@
     addonModal.classList.remove('hidden');
     addonModal.classList.add('flex');
     track('paper_addon_offer_shown', { where: 'checkout' });
-    addonModal.querySelector('[data-addon-choice="dreamy"]')?.focus();
+    (addonModal.querySelector('[data-addon-choice="dreamy"]:not(:disabled)') ||
+      addonModal.querySelector('[data-addon-choice]:not(:disabled)'))?.focus();
   }
 
   function closeAddonModal() {
@@ -701,18 +788,20 @@
   // ===================== CHECKOUT =====================
   checkoutBtn?.addEventListener('click', () => {
     if (!state.items.length) return;
-    if (hasPrinter() && !hasPaper() && !state.addon && addonModal) {
+    if (hasPrinter() && !hasPaper() && !state.addon && addonModal && Object.keys(CATALOG.paper).some(paperInStock)) {
       openAddonModal();
       return;
     }
     startCheckout();
   });
 
+  const CHECKOUT_FAILED = 'We couldn’t start checkout. Please try again in a moment.';
+
   async function startCheckout() {
     enforceRules();
     if (!state.items.length) return;
     // This page was open when prices changed: reload so the cart shows what checkout will charge.
-    if (saleEnded() !== december || holidayOn() !== holiday) {
+    if (saleEnded() !== regular || holidayOn() !== holiday) {
       window.location.hash = 'cart';
       window.location.reload();
       return;
@@ -737,6 +826,7 @@
     checkoutBtn.disabled = true;
     checkoutText.textContent = 'Processing...';
     errorEl.classList.add('hidden');
+    let outOfStock = false;
 
     try {
       const response = await fetch('/api/create-checkout', {
@@ -746,13 +836,20 @@
       });
       const contentType = response.headers.get('content-type');
       if (!contentType || !contentType.includes('application/json')) {
-        throw new Error('Server error. Please try again in a moment.');
+        throw new Error(CHECKOUT_FAILED);
       }
       const data = await response.json();
       // Drop a code the server can't apply, so the cart shows the full price before trying again.
       if (data.code === 'promo_unavailable') setPromo(null);
-      if (!response.ok) throw new Error(data.error || 'Something went wrong');
-      if (!data.url) throw new Error('No checkout URL returned');
+      if (!response.ok) {
+        // Something ran out since the page loaded: gray it out in the cart and the order form.
+        if (data.code === 'out_of_stock') {
+          outOfStock = true;
+          await loadStock();
+        }
+        throw new Error(data.error || CHECKOUT_FAILED);
+      }
+      if (!data.url) throw new Error(CHECKOUT_FAILED);
       if (window.SentimoTrack) {
         if (data.tracking) {
           const { event_id: eventId, ...custom } = data.tracking;
@@ -763,10 +860,12 @@
         window.location.href = data.url;
       }
     } catch (err) {
-      errorEl.textContent = err.message || 'Unable to start checkout. Please try again.';
+      // fetch() rejects with a TypeError when the network is down.
+      errorEl.textContent = err instanceof TypeError || !err.message ? CHECKOUT_FAILED : err.message;
+      errorEl.classList.toggle('stock-note', outOfStock);
       errorEl.classList.remove('hidden');
       checkoutText.textContent = 'Checkout';
-      checkoutBtn.disabled = !state.items.length;
+      checkoutBtn.disabled = !state.items.length || hasStockProblem();
     }
   }
 
@@ -790,8 +889,10 @@
     history.replaceState(null, '', window.location.pathname + window.location.search);
     open();
   }
+  loadStock();
 
   window.SentimoCart = {
+    stock: { printers: printersLeft, paper: paperInStock, book: bookInStock, bundle: bundleInStock },
     addon: () => state.addon,
     catalog: CATALOG,
     formatCents,

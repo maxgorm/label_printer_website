@@ -124,7 +124,7 @@ export async function findPaperStockShortage(rolls) {
     const available = Object.fromEntries((data || []).map((row) => [row.color, row.available_to_sell]));
     for (const [color, needed] of Object.entries(rolls)) {
       if ((available[color] ?? 0) < needed) {
-        return 'Sorry, there is not enough thermal paper in stock for that selection. Please choose a different bundle or a smaller quantity.';
+        return 'We don’t have enough of that sticker paper in stock right now. Please choose a different pack or a smaller quantity.';
       }
     }
   } catch (err) {
