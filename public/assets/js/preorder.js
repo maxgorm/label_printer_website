@@ -163,21 +163,11 @@
     });
   }
 
-  function listNames(names) {
-    return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join('');
-  }
-
-  // Which colors are out, and that the others can still be ordered.
+  // Only what stops an order or limits a choice. A sold-out color explains itself in a bubble.
   function colorStockMessage() {
-    const colors = Object.keys(CATALOG.colors);
-    const inStock = colors.filter((color) => cart.stock.printers(color) > 0);
-    const names = (list) => listNames(list.map((color) => CATALOG.colors[color].toLowerCase()));
+    const inStock = Object.keys(CATALOG.colors).filter((color) => cart.stock.printers(color) > 0);
     if (!inStock.length) return 'Our printers are out of stock right now. Please check back soon.';
     const parts = [];
-    if (inStock.length < colors.length) {
-      const out = names(colors.filter((color) => !inStock.includes(color)));
-      parts.push(`${out[0].toUpperCase()}${out.slice(1)} printers are out of stock right now, but you can still order Sentimo in ${names(inStock)}.`);
-    }
     if (!hasCompleteColorSelection()) {
       parts.push('There aren’t enough printers left for a Duo-Pack, but the Single is still available.');
     } else if (requiredColorCount() === 2) {
@@ -202,7 +192,7 @@
       const unavailable = leftFor(color, index) <= 0;
       option.classList.toggle('is-selected', selectedColors[index] === color);
       option.classList.toggle('is-out', unavailable);
-      option.title = CATALOG.colors[color] + (soldOut ? ' (out of stock)' : '');
+      option.title = soldOut ? '' : CATALOG.colors[color]; // The bubble replaces the browser's tooltip.
       option.querySelector('input').disabled = unavailable;
       option.querySelector('[data-sold-out]').classList.toggle('hidden', !soldOut);
     });
@@ -227,6 +217,35 @@
       renderBundle();
     });
   });
+
+  // Hovering over or tapping a sold-out color shows a bubble above it.
+  const soldOutTip = $('sold-out-tip');
+  function hideSoldOutTip() {
+    soldOutTip?.classList.add('hidden');
+  }
+  function showSoldOutTip(option) {
+    const color = option.dataset.colorOption;
+    if (!soldOutTip || cart.stock.printers(color) > 0) return;
+    soldOutTip.textContent = `${CATALOG.colors[color]} printers are sold out, but they’ll be back in stock soon.`;
+    soldOutTip.classList.remove('hidden');
+    // Centered over the color, without leaving the color section.
+    const area = soldOutTip.parentElement.getBoundingClientRect();
+    const tile = option.getBoundingClientRect();
+    const center = tile.left - area.left + tile.width / 2;
+    const left = Math.max(0, Math.min(area.width - soldOutTip.offsetWidth, center - soldOutTip.offsetWidth / 2));
+    soldOutTip.style.left = `${left}px`;
+    soldOutTip.style.top = `${tile.top - area.top - soldOutTip.offsetHeight - 10}px`;
+    soldOutTip.style.setProperty('--tip-arrow', `${center - left}px`);
+  }
+  colorOptions.forEach((option) => {
+    option.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') showSoldOutTip(option); });
+    option.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') hideSoldOutTip(); });
+    option.addEventListener('click', () => showSoldOutTip(option));
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (!event.target.closest?.('.color-option.is-out')) hideSoldOutTip();
+  });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') hideSoldOutTip(); });
 
   colorRadios.forEach((radio) => {
     radio.addEventListener('change', () => {

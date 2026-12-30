@@ -41,7 +41,7 @@ SELECT * FROM public.book_stock;
 
 ## Out of stock on the site
 
-The site reads `available_to_sell` through `/api/bundle-availability` and grays out whatever has run out: a printer color, a paper pack, or Memory Books. Everything else stays on sale, and shoppers see which colors they can still order. Checkout checks stock again for every order, printers included, so keep `inventory_movements`, `paper_movements`, and `book_movements` up to date: a color at 0 cannot be sold, and it comes back by itself once you record new stock. If Supabase cannot be reached, everything counts as in stock.
+The site reads `available_to_sell` through `/api/bundle-availability` and grays out whatever has run out: a printer color, a paper pack, or Memory Books. Everything else stays on sale. Hovering over or tapping a sold-out printer color says it will be back in stock soon. Checkout checks stock again for every order, printers included, so keep `inventory_movements`, `paper_movements`, and `book_movements` up to date: a color at 0 cannot be sold, and it comes back by itself once you record new stock. If Supabase cannot be reached, everything counts as in stock.
 
 To stop selling a color while some are left, add it to `sold_out_colors` in `api/_config.js` and deploy. Stock counts stay accurate. Remove it from the list when you restock; recording new stock alone does not bring it back.
 
