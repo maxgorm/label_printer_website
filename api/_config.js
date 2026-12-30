@@ -59,6 +59,10 @@ const PREORDER_CONFIG = {
   },
   default_product: 'duo',
   available_colors: ['pink', 'white', 'black'],
+  // Colors to show and treat as out of stock whatever Supabase counts, e.g. to hold back the
+  // last few. Use [] to go by the counts alone. Never remove a color from available_colors for
+  // this: paid orders still need it.
+  sold_out_colors: ['black'],
   color_labels: {
     pink: 'Pink',
     white: 'White',

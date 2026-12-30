@@ -15,6 +15,8 @@ before(() => mock.timers.enable({ apis: ['Date'], now: DECEMBER }));
 after(() => mock.timers.reset());
 
 const ENDS_AT = PREORDER_CONFIG.products.holiday.ends_at;
+// These tests cover every color, whatever is held back on the live site today.
+PREORDER_CONFIG.sold_out_colors = [];
 const COLORS = ['pink', 'white', 'black'];
 const bundle = (colors = ['pink', 'white'], quantity = 1) => ({ type: 'printer', product: 'holiday', colors, quantity });
 const goodPromotion = {
@@ -285,6 +287,28 @@ test('a sold-out printer color stops any order for it, and other colors still se
     assert.equal((await checkout(single('white'))).res.statusCode, 200);
     assert.equal((await checkout(single('pink'))).res.statusCode, 200);
   });
+});
+
+test('a color held back in the config is out of stock whatever the counts say, or without them', async () => {
+  const verify = async () => {
+    const res = fakeRes();
+    await availabilityHandler({ method: 'GET' }, res);
+    assert.deepEqual(res.body.printers, { pink: 2, white: 2, black: 0 });
+    for (const [product, colors] of [['single', ['black']], ['duo', ['pink', 'black']], ['holiday', ['pink', 'black']]]) {
+      const { res: blocked, sessions } = await checkout({ items: [{ type: 'printer', product, colors, quantity: 1 }] });
+      assert.equal(blocked.statusCode, 409, product);
+      assert.equal(blocked.body.code, 'out_of_stock');
+      assert.equal(sessions.length, 0);
+    }
+    assert.equal((await checkout({ items: [bundle(['pink', 'white'])] })).res.statusCode, 200);
+  };
+  PREORDER_CONFIG.sold_out_colors = ['black'];
+  try {
+    await verify();
+    await withStock(plenty, verify);
+  } finally {
+    PREORDER_CONFIG.sold_out_colors = [];
+  }
 });
 
 test('bundle availability explains a missing component and hides real stock levels', async () => {

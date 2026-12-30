@@ -1,3 +1,4 @@
+import PREORDER_CONFIG from '../api/_config.js';
 import assert from 'node:assert/strict';
 import { after, before, mock, test } from 'node:test';
 import Stripe from 'stripe';
@@ -9,6 +10,8 @@ import { normalizeCart, parsePrinterItems } from '../api/_cart.js';
 // Cart checkout: several printer lines plus paper in one Stripe session, and the webhook
 // turning that session into one order row. Stripe, Supabase, and Resend are faked.
 const DURING_SALE = new Date('2026-12-20T12:00:00-05:00').getTime();
+// These tests cover every color, whatever is held back on the live site today.
+PREORDER_CONFIG.sold_out_colors = [];
 before(() => mock.timers.enable({ apis: ['Date'], now: DURING_SALE }));
 after(() => mock.timers.reset());
 

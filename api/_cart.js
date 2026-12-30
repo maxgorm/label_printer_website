@@ -151,6 +151,9 @@ export function colorCountsForPrinters(printers) {
  * Returns a message for the shopper, or null.
  */
 export async function findPrinterStockShortage(colorCounts) {
+  const outMessage = (color) => `${PREORDER_CONFIG.color_labels[color]} printers are out of stock right now. Please choose another color.`;
+  const heldBack = Object.keys(colorCounts).find((color) => PREORDER_CONFIG.sold_out_colors.includes(color));
+  if (heldBack) return outMessage(heldBack);
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
   try {
     const supabase = createClient(process.env.SUPABASE_URL.trim(), process.env.SUPABASE_SERVICE_ROLE_KEY.trim());
@@ -159,10 +162,9 @@ export async function findPrinterStockShortage(colorCounts) {
     const available = Object.fromEntries((data || []).map((row) => [row.color, row.available_to_sell]));
     for (const [color, needed] of Object.entries(colorCounts)) {
       const left = available[color] ?? 0;
-      const label = PREORDER_CONFIG.color_labels[color];
-      if (left <= 0) return `${label} printers are out of stock right now. Please choose another color.`;
+      if (left <= 0) return outMessage(color);
       if (left < needed) {
-        return `We don’t have enough ${label.toLowerCase()} printers for this order. Please choose a smaller quantity or another color.`;
+        return `We don’t have enough ${PREORDER_CONFIG.color_labels[color].toLowerCase()} printers for this order. Please choose a smaller quantity or another color.`;
       }
     }
   } catch (err) {

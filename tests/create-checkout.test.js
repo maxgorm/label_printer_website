@@ -6,6 +6,8 @@ import config from '../api/_config.js';
 
 // Pin the clock inside the sale so printer prices do not depend on today's date.
 const DURING_SALE = new Date('2026-12-20T12:00:00-05:00').getTime();
+// These tests cover every color, whatever is held back on the live site today.
+config.sold_out_colors = [];
 before(() => mock.timers.enable({ apis: ['Date'], now: DURING_SALE }));
 after(() => mock.timers.reset());
 

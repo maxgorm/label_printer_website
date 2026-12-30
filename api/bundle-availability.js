@@ -24,7 +24,10 @@ export default async function handler(req, res) {
   return res.status(200).json({
     available: onSale && !reason,
     reason,
-    printers: Object.fromEntries(PREORDER_CONFIG.available_colors.map((color) => [color, stock ? capped(stock.printers[color]) : CAP])),
+    printers: Object.fromEntries(PREORDER_CONFIG.available_colors.map((color) => {
+      if (PREORDER_CONFIG.sold_out_colors.includes(color)) return [color, 0];
+      return [color, stock ? capped(stock.printers[color]) : CAP];
+    })),
     paper: Object.fromEntries(paper.map(([key]) => [key, !bundleShortage(stock, { paper: { [key]: 1 } })])),
     books: stock ? capped(stock.books) : CAP,
   });

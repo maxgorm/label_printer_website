@@ -88,12 +88,13 @@ export async function readBundleStock() {
  * { printers: { color: n }, paper: { bundle: packs }, books: { variant: units } }.
  */
 export function bundleShortage(stock, { printers = {}, paper = {}, books = {} }) {
-  if (!stock) return null;
+  const heldBack = (color) => PREORDER_CONFIG.sold_out_colors.includes(color);
   for (const [color, count] of Object.entries(printers)) {
-    if ((stock.printers[color] ?? 0) < count) {
+    if (heldBack(color) || (stock && (stock.printers[color] ?? 0) < count)) {
       return `there are not enough ${PREORDER_CONFIG.color_labels[color]} printers in stock`;
     }
   }
+  if (!stock) return null;
   for (const [color, count] of Object.entries(rollCountsFor(paper))) {
     if ((stock.rolls[color] ?? 0) < count) return 'there is not enough sticker paper in stock';
   }
