@@ -84,13 +84,7 @@ export function renderSection(reviews) {
   return `
     <section id="reviews" class="py-20" aria-labelledby="reviews-title">
         <div class="${single ? 'max-w-2xl' : 'max-w-4xl'} mx-auto px-6">
-            <div class="relative flex items-center justify-center gap-1">
-                <h2 id="reviews-title" class="text-3xl md:text-4xl font-bold">What customers say</h2>
-                <button type="button" class="peer flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-text-muted-light dark:text-text-muted-dark hover:text-primary-ink" aria-label="About these reviews" aria-describedby="reviews-note" onkeydown="if(event.key==='Escape')this.blur()"><span style="width:15px;height:15px" class="flex items-center justify-center rounded-full border border-current text-[10px] font-bold leading-none" aria-hidden="true">i</span></button>
-                <div class="invisible absolute left-1/2 top-full z-10 w-72 max-w-full -translate-x-1/2 pt-2 opacity-0 transition-opacity hover:visible hover:opacity-100 peer-hover:visible peer-hover:opacity-100 peer-focus:visible peer-focus:opacity-100">
-                    <p id="reviews-note" role="tooltip" class="rounded-xl bg-text-main-light dark:bg-text-main-dark p-4 text-center text-sm text-white dark:text-text-main-light shadow-card">Reviews submitted before January 3, 2027 earned a 15% thank-you code, whether they were glowing or not.</p>
-                </div>
-            </div>
+            <h2 id="reviews-title" class="text-3xl md:text-4xl font-bold text-center">What customers say</h2>
             <p class="mt-3 mb-10 text-center text-sm text-text-muted-light dark:text-text-muted-dark">Average rating: ${averageRating(reviews)} out of 5</p>
             <ul class="grid ${single ? '' : 'sm:grid-cols-2 '}gap-6">${reviews.map(card).join('')}
             </ul>

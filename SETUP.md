@@ -269,7 +269,7 @@ To show when someone bought, add `"purchased": "2026-10"` to their review in `co
 
 Without Supabase keys, edit `content/reviews.json` by hand (copy the review word for word) and run `npm run reviews:build`. To take a review down, set it to `rejected` and sync again.
 
-Keep the average rating line: Google rejects several reviews without `aggregateRating`, and only allows that when the average is visible on the page. Reviews are no longer incentivized. The "i" button beside the heading still discloses the 15% code that reviews submitted before January 3, 2027 earned; remove it only once none of those reviews are published.
+Keep the average rating line: Google rejects several reviews without `aggregateRating`, and only allows that when the average is visible on the page.
 
 ## Shipping notifications
 
