@@ -82,10 +82,10 @@ test('validateReview enforces rating, required fields and limits', () => {
   assert.equal(ok.photos[0].type, 'image/jpeg');
 });
 
-test('saves the review with photos and returns the promo code', async () => {
+test('saves the review with photos and returns no promo code', async () => {
   const { res, uploads, inserts, emails } = await call({ ...goodReview, photos: [{ data: JPEG }, { data: JPEG }] }, { orders: [{ id: 'o1' }] });
   assert.equal(res.statusCode, 200);
-  assert.deepEqual(res.body, { ok: true, promo: { code: 'SPREADLOVE15', percent_off: 15, expires_label: 'February 1, 2027' } });
+  assert.deepEqual(res.body, { ok: true });
   assert.equal(uploads.length, 2);
   assert.equal(inserts.length, 1);
   const row = inserts[0];

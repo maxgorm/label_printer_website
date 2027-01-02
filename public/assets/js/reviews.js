@@ -1,6 +1,6 @@
 /**
  * /reviews page: star rating, character counters, photo picker (downsized in the browser
- * before upload), submit to /api/submit-review, then reveal the thank-you code.
+ * before upload), submit to /api/submit-review, then show the thank-you view.
  * Prefill from review-request email links: /reviews?name=Sarah&email=...&order=00042
  */
 (function () {
@@ -292,7 +292,7 @@
         if (typeof window.gtag === 'function') {
           window.gtag('event', 'review_submitted', { rating: rating, photo_count: photos.length });
         }
-        showThanks(data.promo);
+        showThanks();
       })
       .catch(function (err) {
         var msg = err && err.message && !/fetch|network/i.test(err.message) ? err.message : 'We couldn\'t reach our server. Check your connection and try again.';
@@ -325,38 +325,11 @@
   });
 
   // ---------- Thank-you view ----------
-  function showThanks(promo) {
+  function showThanks() {
     document.getElementById('review-form-view').classList.add('hidden');
     var view = document.getElementById('review-thanks-view');
-    var codeEl = document.getElementById('promo-code');
-    if (promo && promo.code) {
-      codeEl.textContent = promo.code;
-      document.getElementById('promo-percent').textContent = promo.percent_off;
-      document.getElementById('promo-expiry').textContent = promo.expires_label;
-    } else {
-      // Should not happen; the API always returns the code for a saved review.
-      codeEl.parentElement.parentElement.innerHTML = '<p class="text-text-muted-light">Your review was received. Email <a class="text-primary-ink hover:underline" href="mailto:support@sentimonotes.com">support@sentimonotes.com</a> for your thank-you code.</p>';
-    }
     view.classList.remove('hidden');
     window.scrollTo(0, 0);
     view.focus();
-  }
-
-  document.getElementById('copy-code').addEventListener('click', function () {
-    var code = document.getElementById('promo-code').textContent;
-    var label = document.getElementById('copy-label');
-    function done() { label.textContent = 'Copied!'; setTimeout(function () { label.textContent = 'Copy code'; }, 2000); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code).then(done, function () { selectCode(); });
-    } else {
-      selectCode();
-    }
-  });
-  function selectCode() {
-    var range = document.createRange();
-    range.selectNodeContents(document.getElementById('promo-code'));
-    var sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
   }
 })();

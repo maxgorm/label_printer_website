@@ -1,7 +1,7 @@
 /**
  * POST /api/submit-review
  * Stores a customer review (and up to MAX_PHOTOS photos) from the unlisted /reviews page,
- * then returns the thank-you promotion code. The code is only ever sent in this response.
+ * and emails the team about it.
  *
  * Body (JSON): { rating, title, body, name, email, order_number?, photos?: [{ type, data }], website? }
  * `photos[].data` is base64 (no data: prefix). The page downsizes photos before sending so
@@ -85,11 +85,6 @@ function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function promoResponse() {
-  const { code, percent_off, expires_label } = PREORDER_CONFIG.review_promo;
-  return { ok: true, promo: { code, percent_off, expires_label } };
-}
-
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader?.('Allow', 'POST');
@@ -168,7 +163,7 @@ ${verified ? 'Verified purchase' : 'No matching paid order found'} · ${photoPat
       }
     }
 
-    return res.status(200).json(promoResponse());
+    return res.status(200).json({ ok: true });
   } catch (err) {
     console.error('submit-review:', err);
     if (photoPaths.length) {
